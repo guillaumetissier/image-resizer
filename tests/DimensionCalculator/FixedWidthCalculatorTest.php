@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace DimensionCalculator;
+namespace Guillaumetissier\ImageResizer\Tests\DimensionCalculator;
 
 use Guillaumetissier\ImageResizer\DimensionCalculator\FixedWidthCalculator;
 use Guillaumetissier\ImageResizer\Exceptions\InvalidTypeException;
