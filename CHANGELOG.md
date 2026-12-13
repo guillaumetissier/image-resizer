@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.1] - 2026-12-13
+
+### Fixed
+- The `InvalidTypeException` thrown for an interlace option which is not a boolean said "interlace must be a integer": it now says "interlace must be a boolean"
 
 ### Changed
 - Fix the last PHPStan errors and remove `phpstan-baseline.neon`: `ImageResizer::setTransformation()` and `setOption()` store each value under a fixed key, with an `assert()` telling PHPStan the type the validator has checked
