@@ -96,7 +96,7 @@ final class GifImageResizerTest extends TestCase
         $background = imagecolorallocate($image, ...$transparentColor);
         $square = imagecolorallocate($image, ...$squareColor);
         imagecolortransparent($image, $background);
-        imagefilledrectangle($image, 25, 25, 74, 74, $square);
+        imagefilledrectangle(image: $image, x1: 25, y1: 25, x2: 74, y2: 74, color: $square);
         imagegif($image, $this->sourceFile);
 
         $resizer = new GifImageResizer(self::$config, $options);

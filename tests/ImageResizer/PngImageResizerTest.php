@@ -108,10 +108,15 @@ final class PngImageResizerTest extends TestCase
             $image = imagecreatetruecolor(100, 100);
             imagealphablending($image, false);
             imagesavealpha($image, true);
-            imagefill($image, 0, 0, imagecolorallocatealpha($image, 255, 255, 255, 127));
+            imagefill(
+                image: $image,
+                x: 0,
+                y: 0,
+                color: imagecolorallocatealpha(image: $image, red: 255, green: 255, blue: 255, alpha: 127)
+            );
             $red = imagecolorallocatealpha($image, 255, 0, 0, 0);
         }
-        imagefilledrectangle($image, 25, 25, 74, 74, $red);
+        imagefilledrectangle(image: $image, x1: 25, y1: 25, x2: 74, y2: 74, color: $red);
         imagepng($image, $this->sourceFile);
 
         $resizer = new PngImageResizer(self::$config, []);

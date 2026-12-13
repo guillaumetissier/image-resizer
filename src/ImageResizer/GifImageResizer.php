@@ -51,22 +51,29 @@ final class GifImageResizer extends AbstractImageResizer
         // Give the transparent entry a color used by no other entry, so that no opaque
         // pixel is mapped to it when the pixels are copied.
         [$red, $green, $blue] = $this->findUnusedColor($this->source);
-        imagecolorset($target, $transparentIndex, $red, $green, $blue);
+        imagecolorset(image: $target, color: $transparentIndex, red: $red, green: $green, blue: $blue);
         imagecolortransparent($target, $transparentIndex);
-        imagefilledrectangle($target, 0, 0, $width - 1, $height - 1, $transparentIndex);
+        imagefilledrectangle(
+            image: $target,
+            x1: 0,
+            y1: 0,
+            x2: $width - 1,
+            y2: $height - 1,
+            color: $transparentIndex
+        );
 
         // Transparent source pixels are skipped, so they stay transparent in the target.
         imagecopyresized(
-            $target,
-            $this->source,
-            0,
-            0,
-            0,
-            0,
-            $width,
-            $height,
-            imagesx($this->source),
-            imagesy($this->source)
+            dst_image: $target,
+            src_image: $this->source,
+            dst_x: 0,
+            dst_y: 0,
+            src_x: 0,
+            src_y: 0,
+            dst_width: $width,
+            dst_height: $height,
+            src_width: imagesx($this->source),
+            src_height: imagesy($this->source)
         );
 
         $this->target = $target;
