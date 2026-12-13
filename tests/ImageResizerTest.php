@@ -256,7 +256,7 @@ final class ImageResizerTest extends TestCase
         $validator = $this->createMock(ScaleModeValidator::class);
         $validator->expects($this->once())
             ->method('validate')
-            ->with('fit');
+            ->with(IMG_BICUBIC);
 
         $this->validatorFactory->expects($this->once())
             ->method('create')
@@ -264,7 +264,7 @@ final class ImageResizerTest extends TestCase
             ->willReturn($validator);
 
         $resizer = $this->createImageResizer();
-        $result = $resizer->setOption(Options::SCALE_MODE, 'fit');
+        $result = $resizer->setOption(Options::SCALE_MODE, IMG_BICUBIC);
 
         $this->assertSame($resizer, $result, 'Should return self for method chaining');
     }
