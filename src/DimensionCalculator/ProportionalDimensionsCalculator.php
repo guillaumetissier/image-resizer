@@ -29,8 +29,8 @@ final class ProportionalDimensionsCalculator implements DimensionCalculatorInter
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions
     {
         return new ImageDimensions(
-            (int) round($this->ratio * $originalDimensions->getHeight()),
-            (int) round($this->ratio * $originalDimensions->getWidth()),
+            max(1, (int) round($this->ratio * $originalDimensions->getHeight())),
+            max(1, (int) round($this->ratio * $originalDimensions->getWidth())),
         );
     }
 }

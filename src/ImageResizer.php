@@ -21,6 +21,7 @@ use Guillaumetissier\ImageResizer\Validators\InterlaceValidator;
 use Guillaumetissier\ImageResizer\Validators\QualityValidator;
 use Guillaumetissier\ImageResizer\Validators\RatioValidator;
 use Guillaumetissier\ImageResizer\Validators\ScaleModeValidator;
+use Guillaumetissier\ImageResizer\Validators\SourceDimensionsValidator;
 use Guillaumetissier\ImageResizer\Validators\SourceFileValidator;
 use Guillaumetissier\ImageResizer\Validators\TargetDirValidator;
 use Guillaumetissier\ImageResizer\Validators\ValidatorFactory;
@@ -192,7 +193,8 @@ final class ImageResizer
      * @param string      $source Path to the source image
      * @param string|null $target Path to the target image (auto-generated if null)
      *
-     * @throws InvalidPathException If source file doesn't exist
+     * @throws InvalidPathException  If source file doesn't exist
+     * @throws InvalidRangeException If the source image is too large, or if the resized image is out of the width or height limits
      */
     public function resize(string $source, ?string $target = null): void
     {
@@ -216,9 +218,22 @@ final class ImageResizer
         $oldDimensions = $this->imageDimensionsReader
             ->readDimensions($sourcePath);
 
+        // Refuse a source too large to be loaded in memory, before GD decompresses it.
+        $this->validatorFactory
+            ->create(SourceDimensionsValidator::class, $this->config)
+            ->validate($oldDimensions);
+
         $newDimensions = $this->dimensionCalculatorFactory
             ->create($this->type, $this->transformations)
             ->calculateDimensions($oldDimensions);
+
+        // The computed dimensions must respect the limits of the configuration too.
+        $this->validatorFactory
+            ->create(WidthValidator::class, $this->config)
+            ->validate($newDimensions->getWidth());
+        $this->validatorFactory
+            ->create(HeightValidator::class, $this->config)
+            ->validate($newDimensions->getHeight());
 
         $this->imageResizerFactory
             ->create($sourcePath, $this->config, $this->options)

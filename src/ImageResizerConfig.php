@@ -31,6 +31,12 @@ final class ImageResizerConfig
 
     public ?int $maxHeight;
 
+    /**
+     * Maximum number of pixels (width x height) of a source image, or null for no limit.
+     * GD decompresses the whole image in memory, about 5 bytes per pixel or more.
+     */
+    public ?int $maxSourcePixels;
+
     public ?float $minRatio;
 
     public ?float $maxRatio;
@@ -51,6 +57,7 @@ final class ImageResizerConfig
      *     maxWidth?: int|null,
      *     minHeight?: int|null,
      *     maxHeight?: int|null,
+     *     maxSourcePixels?: int|null,
      *     minRatio?: float|null,
      *     maxRatio?: float|null,
      *     minQuality?: int|null,
@@ -81,6 +88,10 @@ final class ImageResizerConfig
         if (null !== $this->minHeight && null !== $this->maxHeight && $this->minHeight > $this->maxHeight) {
             [$this->minHeight, $this->maxHeight] = [$this->maxHeight, $this->minHeight];
         }
+
+        // Constrain source size
+        $maxSourcePixels = $config['maxSourcePixels'] ?? null;
+        $this->maxSourcePixels = null === $maxSourcePixels ? null : max(1, $maxSourcePixels);
 
         // Constrain ratios
         $this->minRatio = $this->constrainRatio($config['minRatio'] ?? self::ABSOLUTE_MIN_RATIO);
@@ -156,6 +167,7 @@ final class ImageResizerConfig
             'maxWidth' => 8000,
             'minHeight' => 10,
             'maxHeight' => 8000,
+            'maxSourcePixels' => 40_000_000,
             'minRatio' => 0.1,
             'maxRatio' => 2.0,
             'minQuality' => 50,
@@ -174,6 +186,7 @@ final class ImageResizerConfig
             'maxWidth' => 4000,
             'minHeight' => 100,
             'maxHeight' => 4000,
+            'maxSourcePixels' => 25_000_000,
             'minRatio' => 0.5,
             'maxRatio' => 1.0,
             'minQuality' => 60,
@@ -234,6 +247,7 @@ final class ImageResizerConfig
      *     maxWidth?: int|null,
      *     minHeight?: int|null,
      *     maxHeight?: int|null,
+     *     maxSourcePixels?: int|null,
      *     minRatio?: float|null,
      *     maxRatio?: float|null,
      *     minQuality?: int|null,
@@ -255,6 +269,7 @@ final class ImageResizerConfig
             'maxWidth' => $this->maxWidth,
             'minHeight' => $this->minHeight,
             'maxHeight' => $this->maxHeight,
+            'maxSourcePixels' => $this->maxSourcePixels,
             'minRatio' => $this->minRatio,
             'maxRatio' => $this->maxRatio,
             'minQuality' => $this->minQuality,
@@ -272,6 +287,7 @@ final class ImageResizerConfig
      *     maxWidth: int|null,
      *     minHeight: int|null,
      *     maxHeight: int|null,
+     *     maxSourcePixels: int|null,
      *     minRatio: float|null,
      *     maxRatio: float|null,
      *     minQuality: int|null,
@@ -287,6 +303,7 @@ final class ImageResizerConfig
             'maxWidth' => $this->maxWidth,
             'minHeight' => $this->minHeight,
             'maxHeight' => $this->maxHeight,
+            'maxSourcePixels' => $this->maxSourcePixels,
             'minRatio' => $this->minRatio,
             'maxRatio' => $this->maxRatio,
             'minQuality' => $this->minQuality,

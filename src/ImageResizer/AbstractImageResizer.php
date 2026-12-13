@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\ImageResizer\ImageResizer;
 
 use Guillaumetissier\ImageResizer\Constants\Options;
+use Guillaumetissier\ImageResizer\Exceptions\CannotCreateImageException;
 use Guillaumetissier\ImageResizer\Exceptions\InvalidPathException;
 use Guillaumetissier\ImageResizer\ImageDimensions;
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
@@ -15,6 +16,8 @@ abstract class AbstractImageResizer implements ImageResizerInterface
     protected ?\GdImage $source = null;
 
     protected ?\GdImage $target = null;
+
+    private string $imageType = '';
 
     /**
      * @param array{
@@ -30,7 +33,8 @@ abstract class AbstractImageResizer implements ImageResizerInterface
     public function resize(Path $source, Path $target, ImageDimensions $newDimensions): void
     {
         try {
-            $this->validateTarget($target, $this->extractExtension($source));
+            $this->imageType = $this->extractExtension($source);
+            $this->validateTarget($target, $this->imageType);
             $this->setSource((string) $source);
             $this->scaleImage($newDimensions);
             $this->interlaceImage();
@@ -53,14 +57,23 @@ abstract class AbstractImageResizer implements ImageResizerInterface
 
     abstract protected function setSource(string $source): void;
 
+    /**
+     * @throws CannotCreateImageException If GD cannot create the scaled image
+     */
     protected function scaleImage(ImageDimensions $newDimensions): void
     {
-        $this->target = @imagescale(
+        $target = @imagescale(
             $this->sourceImage(),
             $newDimensions->getWidth(),
             $newDimensions->getHeight(),
             $this->scaleMode()
         );
+
+        if (false === $target) {
+            throw new CannotCreateImageException($this->imageType);
+        }
+
+        $this->target = $target;
     }
 
     private function interlaceImage(): void

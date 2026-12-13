@@ -35,6 +35,18 @@ final class InvalidRangeException extends \InvalidArgumentException
     }
 
     /**
+     * Create exception for a value that is lower than a minimum.
+     *
+     * @param string    $variable The name of the variable whose value is invalid
+     * @param int|float $value    The invalid value
+     * @param int|float $min      The minimum allowed value
+     */
+    public static function belowMinimum(string $variable, int|float $value, int|float $min): self
+    {
+        return new self("$variable expected to be at least $min. Got $value.");
+    }
+
+    /**
      * Private constructor to force usage of named constructors.
      */
     private function __construct(string $message)
