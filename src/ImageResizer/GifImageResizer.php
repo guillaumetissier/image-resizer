@@ -31,9 +31,10 @@ final class GifImageResizer extends AbstractImageResizer
      */
     protected function scaleImage(ImageDimensions $newDimensions): void
     {
-        $transparentIndex = imagecolortransparent($this->source);
+        $source = $this->sourceImage();
+        $transparentIndex = imagecolortransparent($source);
 
-        if ($transparentIndex < 0 || $transparentIndex >= imagecolorstotal($this->source)) {
+        if ($transparentIndex < 0 || $transparentIndex >= imagecolorstotal($source)) {
             parent::scaleImage($newDimensions);
 
             return;
@@ -46,11 +47,11 @@ final class GifImageResizer extends AbstractImageResizer
             throw new CannotCreateImageException('gif');
         }
 
-        imagepalettecopy($target, $this->source);
+        imagepalettecopy($target, $source);
 
         // Give the transparent entry a color used by no other entry, so that no opaque
         // pixel is mapped to it when the pixels are copied.
-        [$red, $green, $blue] = $this->findUnusedColor($this->source);
+        [$red, $green, $blue] = $this->findUnusedColor($source);
         imagecolorset(image: $target, color: $transparentIndex, red: $red, green: $green, blue: $blue);
         imagecolortransparent($target, $transparentIndex);
         imagefilledrectangle(
@@ -65,15 +66,15 @@ final class GifImageResizer extends AbstractImageResizer
         // Transparent source pixels are skipped, so they stay transparent in the target.
         imagecopyresized(
             dst_image: $target,
-            src_image: $this->source,
+            src_image: $source,
             dst_x: 0,
             dst_y: 0,
             src_x: 0,
             src_y: 0,
             dst_width: $width,
             dst_height: $height,
-            src_width: imagesx($this->source),
-            src_height: imagesy($this->source)
+            src_width: imagesx($source),
+            src_height: imagesy($source)
         );
 
         $this->target = $target;
@@ -84,7 +85,7 @@ final class GifImageResizer extends AbstractImageResizer
      */
     protected function save(string $target): void
     {
-        if (false === @imagegif($this->target, $target)) {
+        if (false === @imagegif($this->targetImage(), $target)) {
             throw new CannotSaveImageException($target);
         }
     }
@@ -92,7 +93,7 @@ final class GifImageResizer extends AbstractImageResizer
     /**
      * Find a color which is in none of the palette entries of the image.
      *
-     * @return array{int, int, int}
+     * @return array{int<0, 255>, int<0, 255>, int<0, 255>}
      */
     private function findUnusedColor(\GdImage $image): array
     {

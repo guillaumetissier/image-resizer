@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\ImageResizer\ImageResizer;
 
-use Guillaumetissier\ImageResizer\Constants\Options;
 use Guillaumetissier\ImageResizer\Exceptions\CannotCreateImageException;
 use Guillaumetissier\ImageResizer\Exceptions\CannotSaveImageException;
 
@@ -34,13 +33,13 @@ final class PngImageResizer extends AbstractImageResizer
     protected function save(string $target): void
     {
         // Compression level: from 0 (no compression) to 9.
-        $quality = $this->getOption(Options::QUALITY, $this->config->defaultQuality);
+        $quality = $this->quality();
         $quality = (int) round((100 - $quality) / 10);
 
         // Without this flag, GD writes the PNG without its alpha channel.
-        imagesavealpha($this->target, true);
+        imagesavealpha($this->targetImage(), true);
 
-        if (false === @imagepng($this->target, $target, $quality)) {
+        if (false === @imagepng($this->targetImage(), $target, $quality)) {
             throw new CannotSaveImageException($target);
         }
     }

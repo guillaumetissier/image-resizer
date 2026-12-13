@@ -16,6 +16,7 @@ final class ImageResizerFactory implements ImageResizerFactoryInterface
      *
      * @param Path $path The image file path
      * @param array{
+     *     mode?: int,
      *     quality?: int,
      *     interlace?: bool
      * } $options Resizer options

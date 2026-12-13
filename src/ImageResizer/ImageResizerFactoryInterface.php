@@ -9,5 +9,12 @@ use Guillaumetissier\PathUtilities\Path;
 
 interface ImageResizerFactoryInterface
 {
+    /**
+     * @param array{
+     *     mode?: int,
+     *     quality?: int,
+     *     interlace?: bool
+     * } $options
+     */
     public function create(Path $path, ImageResizerConfig $config, array $options): ImageResizerInterface;
 }

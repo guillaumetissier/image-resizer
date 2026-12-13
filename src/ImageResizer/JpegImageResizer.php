@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\ImageResizer\ImageResizer;
 
-use Guillaumetissier\ImageResizer\Constants\Options;
 use Guillaumetissier\ImageResizer\Exceptions\CannotCreateImageException;
 use Guillaumetissier\ImageResizer\Exceptions\CannotSaveImageException;
 
@@ -27,9 +26,9 @@ final class JpegImageResizer extends AbstractImageResizer
      */
     protected function save(string $target): void
     {
-        $quality = $this->getOption(Options::QUALITY, $this->config->defaultQuality);
+        $quality = $this->quality();
 
-        if (false === @imagejpeg($this->target, $target, $quality)) {
+        if (false === @imagejpeg($this->targetImage(), $target, $quality)) {
             throw new CannotSaveImageException($target);
         }
     }

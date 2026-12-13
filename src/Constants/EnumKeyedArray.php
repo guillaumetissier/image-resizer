@@ -7,6 +7,9 @@ use Guillaumetissier\ImageResizer\Exceptions\MissingKeyException;
 
 final class EnumKeyedArray
 {
+    /**
+     * @param array<int|string, mixed> $array
+     */
     public function __construct(private readonly array $array)
     {
     }
@@ -52,13 +55,47 @@ final class EnumKeyedArray
         }
 
         if ('int' === $expectedType && !is_int($value)) {
-            throw InvalidTypeException::notInt($key->value, $value);
+            throw InvalidTypeException::notInt((string) $key->value, $value);
         }
 
         if ('float' === $expectedType && !is_float($value) && !is_int($value)) {
-            throw InvalidTypeException::notFloat($key->value, $value);
+            throw InvalidTypeException::notFloat((string) $key->value, $value);
         }
 
         return $this;
+    }
+
+    /**
+     * Get the value of a key which must exist and hold an integer.
+     *
+     * @throws MissingKeyException
+     * @throws InvalidTypeException
+     */
+    public function intValue(\BackedEnum $key): int
+    {
+        $value = $this->validateKeyExistence($key)->value($key);
+
+        if (!is_int($value)) {
+            throw InvalidTypeException::notInt((string) $key->value, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Get the value of a key which must exist and hold a float or an integer, as a float.
+     *
+     * @throws MissingKeyException
+     * @throws InvalidTypeException
+     */
+    public function floatValue(\BackedEnum $key): float
+    {
+        $value = $this->validateKeyExistence($key)->value($key);
+
+        if (!is_float($value) && !is_int($value)) {
+            throw InvalidTypeException::notFloat((string) $key->value, $value);
+        }
+
+        return (float) $value;
     }
 }

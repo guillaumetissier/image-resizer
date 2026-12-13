@@ -25,9 +25,12 @@ final class ScaleModeValidatorTest extends TestCase
     {
         $this->validator->validate($scaleMode);
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function validScaleModeProvider(): array
     {
         return [
@@ -48,6 +51,9 @@ final class ScaleModeValidatorTest extends TestCase
         $this->validator->validate($invalidScaleMode);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidScaleModeProvider(): array
     {
         return [
@@ -68,6 +74,9 @@ final class ScaleModeValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [

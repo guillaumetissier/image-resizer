@@ -32,7 +32,7 @@ final class RatioValidator implements ValidatorInterface
     /**
      * Validate that ratio is within acceptable range.
      *
-     * @param int|float $value The ratio to validate
+     * @param mixed $value The ratio to validate
      *
      * @throws InvalidTypeException  If ratio is not numeric
      * @throws InvalidRangeException If ratio is outside acceptable range

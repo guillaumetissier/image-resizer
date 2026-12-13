@@ -15,9 +15,7 @@ final class FixedWidthCalculator implements DimensionCalculatorInterface
     private int $width;
 
     /**
-     * @param array{
-     *     setWidth: int
-     * } $transformations
+     * @param array<string, mixed> $transformations Transformations indexed by Transformations values; setWidth (int) is required
      *
      * @throws MissingKeyException
      * @throws InvalidTypeException
@@ -26,10 +24,7 @@ final class FixedWidthCalculator implements DimensionCalculatorInterface
     {
         $array = new EnumKeyedArray($transformations);
 
-        $this->width = $array
-            ->validateKeyExistence(Transformations::SET_WIDTH)
-            ->validateValueType(Transformations::SET_WIDTH, 'int')
-            ->value(Transformations::SET_WIDTH);
+        $this->width = $array->intValue(Transformations::SET_WIDTH);
     }
 
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions

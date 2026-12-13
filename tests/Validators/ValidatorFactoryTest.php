@@ -24,6 +24,8 @@ class ValidatorFactoryTest extends TestCase
 
     /**
      * @dataProvider validateProvider
+     *
+     * @param class-string<object> $validatorName
      */
     public function testValidate(string $validatorName, ImageResizerConfig $config): void
     {

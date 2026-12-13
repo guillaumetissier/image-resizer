@@ -22,8 +22,11 @@ class DimensionCalculatorFactoryTest extends TestCase
 
     /**
      * @dataProvider dataCreate
+     *
+     * @param array{setHeight?: int, setWidth?: int, setRatio?: int|float} $transformations
+     * @param class-string<object>                                         $expectedInstance
      */
-    public function testCreate(ResizeType $resizeType, array $transformations, string $expectedInstance)
+    public function testCreate(ResizeType $resizeType, array $transformations, string $expectedInstance): void
     {
         $this->assertInstanceOf($expectedInstance, $this->factory->create($resizeType, $transformations));
     }

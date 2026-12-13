@@ -229,7 +229,18 @@ final class ImageResizerConfig
      *
      * Values from $override take precedence.
      *
-     * @param array $override Configuration to merge
+     * @param array{
+     *     minWidth?: int|null,
+     *     maxWidth?: int|null,
+     *     minHeight?: int|null,
+     *     maxHeight?: int|null,
+     *     minRatio?: float|null,
+     *     maxRatio?: float|null,
+     *     minQuality?: int|null,
+     *     maxQuality?: int|null,
+     *     defaultQuality?: int,
+     *     defaultInterlace?: bool
+     * } $override Configuration to merge
      *
      * @return self New config with merged values
      *

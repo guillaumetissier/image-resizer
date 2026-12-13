@@ -15,9 +15,7 @@ final class ProportionalDimensionsCalculator implements DimensionCalculatorInter
     private float $ratio;
 
     /**
-     * @param array{
-     *   setRatio: float|int
-     * } $transformations
+     * @param array<string, mixed> $transformations Transformations indexed by Transformations values; setRatio (int|float) is required
      *
      * @throws MissingKeyException
      * @throws InvalidTypeException
@@ -25,15 +23,7 @@ final class ProportionalDimensionsCalculator implements DimensionCalculatorInter
     public function __construct(array $transformations)
     {
         $array = new EnumKeyedArray($transformations);
-
-        if (!$array->keyExists(Transformations::SET_RATIO)) {
-            throw MissingKeyException::missingKey(Transformations::SET_RATIO);
-        }
-
-        $this->ratio = floatval($array
-            ->validateValueType(Transformations::SET_RATIO, 'float')
-            ->value(Transformations::SET_RATIO)
-        );
+        $this->ratio = $array->floatValue(Transformations::SET_RATIO);
     }
 
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions

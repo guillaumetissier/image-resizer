@@ -59,7 +59,7 @@ final class PngImageResizerTest extends TestCase
         $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), $newDimensions);
 
         $this->assertFileExists($this->targetFile);
-        $infos = getimagesize($this->targetFile);
+        $infos = getimagesize($this->targetFile) ?: self::fail('Cannot read the size of the resized image.');
         $this->assertSame(60, $infos[0]); // width
         $this->assertSame(40, $infos[1]); // height
     }
@@ -102,8 +102,9 @@ final class PngImageResizerTest extends TestCase
         // 100x100 image: transparent background, opaque red square from (25, 25) to (74, 74).
         if ($palette) {
             $image = imagecreate(100, 100);
-            imagecolortransparent($image, imagecolorallocate($image, 255, 255, 255));
-            $red = imagecolorallocate($image, 255, 0, 0);
+            $white = self::allocated(imagecolorallocate($image, 255, 255, 255));
+            imagecolortransparent($image, $white);
+            $red = self::allocated(imagecolorallocate($image, 255, 0, 0));
         } else {
             $image = imagecreatetruecolor(100, 100);
             imagealphablending($image, false);
@@ -112,9 +113,9 @@ final class PngImageResizerTest extends TestCase
                 image: $image,
                 x: 0,
                 y: 0,
-                color: imagecolorallocatealpha(image: $image, red: 255, green: 255, blue: 255, alpha: 127)
+                color: self::allocated(imagecolorallocatealpha(image: $image, red: 255, green: 255, blue: 255, alpha: 127))
             );
-            $red = imagecolorallocatealpha($image, 255, 0, 0, 0);
+            $red = self::allocated(imagecolorallocatealpha($image, 255, 0, 0, 0));
         }
         imagefilledrectangle(image: $image, x1: 25, y1: 25, x2: 74, y2: 74, color: $red);
         imagepng($image, $this->sourceFile);
@@ -122,20 +123,23 @@ final class PngImageResizerTest extends TestCase
         $resizer = new PngImageResizer(self::$config, []);
         $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), new ImageDimensions($height, $width));
 
-        $result = imagecreatefrompng($this->targetFile);
+        $result = imagecreatefrompng($this->targetFile) ?: self::fail('Cannot read the resized image.');
 
         $this->assertSame($width, imagesx($result));
         $this->assertSame($height, imagesy($result));
         // The fixed point interpolation of GD may give 126 instead of 127 (fully transparent).
-        $this->assertGreaterThanOrEqual(126, imagecolorsforindex($result, imagecolorat($result, 0, 0))['alpha']);
-        $this->assertGreaterThanOrEqual(126, imagecolorsforindex($result, imagecolorat($result, $width - 1, $height - 1))['alpha']);
-        $center = imagecolorsforindex($result, imagecolorat($result, intdiv($width, 2), intdiv($height, 2)));
+        $this->assertGreaterThanOrEqual(126, imagecolorsforindex($result, self::pixel($result, 0, 0))['alpha']);
+        $this->assertGreaterThanOrEqual(126, imagecolorsforindex($result, self::pixel($result, $width - 1, $height - 1))['alpha']);
+        $center = imagecolorsforindex($result, self::pixel($result, intdiv($width, 2), intdiv($height, 2)));
         $this->assertSame(0, $center['alpha']);
         $this->assertEqualsWithDelta(255, $center['red'], 3);
         $this->assertEqualsWithDelta(0, $center['green'], 3);
         $this->assertEqualsWithDelta(0, $center['blue'], 3);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function dataResize(): array
     {
         return [
@@ -144,5 +148,24 @@ final class PngImageResizerTest extends TestCase
             'palette, downscale' => [true, 50, 50],
             'palette, odd dimensions' => [true, 37, 23],
         ];
+    }
+
+    private static function pixel(\GdImage $image, int $x, int $y): int
+    {
+        $color = imagecolorat($image, $x, $y);
+        if (false === $color) {
+            self::fail('Cannot read a pixel.');
+        }
+
+        return $color;
+    }
+
+    private static function allocated(int|false $color): int
+    {
+        if (false === $color) {
+            self::fail('Cannot allocate a color.');
+        }
+
+        return $color;
     }
 }

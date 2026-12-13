@@ -34,8 +34,22 @@ final class ImageResizer
 
     private ImageResizerConfig $config;
 
+    /**
+     * @var array{
+     *     setHeight?: int,
+     *     setWidth?: int,
+     *     setRatio?: int|float
+     * }
+     */
     private array $transformations = [];
 
+    /**
+     * @var array{
+     *     mode?: int,
+     *     quality?: int,
+     *     interlace?: bool
+     * }
+     */
     private array $options = [];
 
     public static function create(?ImageResizerConfig $config = null): self
@@ -130,7 +144,7 @@ final class ImageResizer
      * Set multiple options at once.
      *
      * @param array{
-     *     mode?: string,
+     *     mode?: int,
      *     quality?: int,
      *     interlace?: bool
      * } $options
@@ -209,10 +223,6 @@ final class ImageResizer
         $this->imageResizerFactory
             ->create($sourcePath, $this->config, $this->options)
             ->resize($sourcePath, $targetPath, $newDimensions);
-    }
-
-    private function validateDirectory(Path $target): void
-    {
     }
 
     private function addResizedPrefix(Path $file): Path

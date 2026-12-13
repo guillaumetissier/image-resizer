@@ -47,6 +47,9 @@ final class DimensionsReaderTest extends TestCase
         $this->assertGreaterThan(0, $dimensions->getHeight());
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function supportedFormatProvider(): array
     {
         return [
@@ -108,6 +111,9 @@ final class DimensionsReaderTest extends TestCase
         $reader->readDimensions(new Path($file));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function unsupportedFormatProvider(): array
     {
         return [

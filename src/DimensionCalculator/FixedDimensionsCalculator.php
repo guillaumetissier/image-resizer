@@ -17,10 +17,7 @@ final class FixedDimensionsCalculator implements DimensionCalculatorInterface
     private int $width;
 
     /**
-     * @param array{
-     *   setWidth: int,
-     *   setHeight: int
-     * } $transformations
+     * @param array<string, mixed> $transformations Transformations indexed by Transformations values; setWidth and setHeight (int) are required
      *
      * @throws MissingKeyException
      * @throws InvalidTypeException
@@ -29,15 +26,9 @@ final class FixedDimensionsCalculator implements DimensionCalculatorInterface
     {
         $array = new EnumKeyedArray($transformations);
 
-        $this->height = $array
-            ->validateKeyExistence(Transformations::SET_HEIGHT)
-            ->validateValueType(Transformations::SET_HEIGHT, 'int')
-            ->value(Transformations::SET_HEIGHT);
+        $this->height = $array->intValue(Transformations::SET_HEIGHT);
 
-        $this->width = $array
-            ->validateKeyExistence(Transformations::SET_WIDTH)
-            ->validateValueType(Transformations::SET_WIDTH, 'int')
-            ->value(Transformations::SET_WIDTH);
+        $this->width = $array->intValue(Transformations::SET_WIDTH);
     }
 
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions

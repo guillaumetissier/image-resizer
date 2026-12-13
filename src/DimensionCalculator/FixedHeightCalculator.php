@@ -15,7 +15,7 @@ final class FixedHeightCalculator implements DimensionCalculatorInterface
     private int $height;
 
     /**
-     * @param array<Transformations, int|float> $transformations Transformations indexed by enum
+     * @param array<string, mixed> $transformations Transformations indexed by Transformations values; setHeight (int) is required
      *
      * @throws MissingKeyException
      * @throws InvalidTypeException
@@ -24,10 +24,7 @@ final class FixedHeightCalculator implements DimensionCalculatorInterface
     {
         $array = new EnumKeyedArray($transformations);
 
-        $this->height = $array
-            ->validateKeyExistence(Transformations::SET_HEIGHT)
-            ->validateValueType(Transformations::SET_HEIGHT, 'int')
-            ->value(Transformations::SET_HEIGHT);
+        $this->height = $array->intValue(Transformations::SET_HEIGHT);
     }
 
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions
