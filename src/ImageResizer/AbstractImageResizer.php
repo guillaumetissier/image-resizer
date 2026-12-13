@@ -53,7 +53,7 @@ abstract class AbstractImageResizer implements ImageResizerInterface
 
     abstract protected function setSource(string $source): void;
 
-    private function scaleImage(ImageDimensions $newDimensions): void
+    protected function scaleImage(ImageDimensions $newDimensions): void
     {
         $this->target = @imagescale(
             $this->source,
