@@ -5,7 +5,10 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.2.0] - 2026-12-13
+
+### Added
+- `ImageResizerConfig` triggers an `E_USER_WARNING` for each unknown option, such as a misspelled one, which was silently ignored (e.g. "Unknown ImageResizerConfig option 'maxWidht', ignored. Did you mean 'maxWidth'?"). The option is still ignored: a future major version may throw an exception instead.
 
 ### Changed
 - README: the ratio range of the `thumbnail()`, `web()` and `print()` profiles is 0.01-10.0, not "-"

@@ -400,7 +400,7 @@ public function __construct(array $config = [])
 
 **Available parameters:**
 
-A missing parameter takes its default value. A `null` minimum or maximum removes that limit: only the absolute limits of the library apply (1 to 50000 pixels, ratio 0.01 to 10.0, quality 0 to 100). A value of the wrong type throws an `InvalidTypeException` (a numeric string such as `"4000"` is refused, an integer is accepted for a ratio).
+A missing parameter takes its default value. A `null` minimum or maximum removes that limit: only the absolute limits of the library apply (1 to 50000 pixels, ratio 0.01 to 10.0, quality 0 to 100). A value of the wrong type throws an `InvalidTypeException` (a numeric string such as `"4000"` is refused, an integer is accepted for a ratio). An unknown parameter, such as a misspelled one (`maxWidht`), is ignored with an `E_USER_WARNING` that suggests the closest parameter.
 
 - `minWidth` (int|null) - Minimum width in pixels
 - `maxWidth` (int|null) - Maximum width in pixels
