@@ -158,9 +158,9 @@ $resizer = ImageResizer::create(ImageResizerConfig::print());
 | `default()` | 2000px | 2000px | - | 0-100 | 0.01-10.0 | Standard usage |
 | `safe()` | 8000px | 8000px | 40 Mpx | 50-95 | 0.1-2.0 | Public websites |
 | `strict()` | 4000px | 4000px | 25 Mpx | 60-90 | 0.5-1.0 | Secure environments |
-| `thumbnail()` | 500px | 500px | - | 70-85 | - | Thumbnails |
-| `web()` | 2000px | 2000px | - | 70-90 | - | Web images |
-| `print()` | 10000px | 10000px | - | 85-100 | - | Print quality |
+| `thumbnail()` | 500px | 500px | - | 70-85 | 0.01-10.0 | Thumbnails |
+| `web()` | 2000px | 2000px | - | 70-90 | 0.01-10.0 | Web images |
+| `print()` | 10000px | 10000px | - | 85-100 | 0.01-10.0 | Print quality |
 
 ### Custom Configuration
 

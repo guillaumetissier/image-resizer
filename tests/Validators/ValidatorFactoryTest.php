@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Guillaumetissier\ImageResizer\Tests\Validators;
 
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
