@@ -6,6 +6,7 @@ namespace Guillaumetissier\ImageResizer\Tests\Validators;
 
 use Guillaumetissier\ImageResizer\Exceptions\InvalidTypeException;
 use Guillaumetissier\ImageResizer\Validators\InterlaceValidator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class InterlaceValidatorTest extends TestCase
@@ -61,6 +62,32 @@ final class InterlaceValidatorTest extends TestCase
             'object' => [new \stdClass()],
             'numeric string' => ['500'],
             'empty string' => [''],
+        ];
+    }
+
+    #[DataProvider('dataValidate')]
+    public function testValidate(mixed $value, ?string $expectedMessage): void
+    {
+        if (null !== $expectedMessage) {
+            $this->expectException(InvalidTypeException::class);
+            $this->expectExceptionMessage($expectedMessage);
+        }
+
+        $this->validator->validate($value);
+
+        $this->addToAssertionCount(1);
+    }
+
+    /**
+     * @return array<string, array{mixed, string|null}>
+     */
+    public static function dataValidate(): array
+    {
+        return [
+            'true' => [true, null],
+            'false' => [false, null],
+            'integer' => [1, 'interlace must be a boolean, got: integer'],
+            'string' => ['yes', 'interlace must be a boolean, got: string'],
         ];
     }
 }
