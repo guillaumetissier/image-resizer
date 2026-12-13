@@ -186,6 +186,12 @@ $config = new ImageResizerConfig([
 $resizer = ImageResizer::create($config);
 ```
 
+Set a minimum or maximum to `null` to remove that limit, also with `merge()`:
+
+```php
+$config = ImageResizerConfig::safe()->merge(['maxWidth' => null]); // No maximum width of your own
+```
+
 ## Validation
 
 ImageResizer validates all inputs to ensure safe and consistent image processing.
@@ -213,7 +219,7 @@ With `maxSourcePixels`, `resize()` refuses a source image whose width x height e
 ### Common Exceptions
 
 - `InvalidRangeException` - Value is out of allowed range
-- `InvalidTypeException` - Value has wrong type
+- `InvalidTypeException` - Value has wrong type, including an option of `ImageResizerConfig`
 - `InvalidPathException` - File path is invalid or file doesn't exist
 
 ### Validation Examples
@@ -393,6 +399,9 @@ public function __construct(array $config = [])
 ```
 
 **Available parameters:**
+
+A missing parameter takes its default value. A `null` minimum or maximum removes that limit: only the absolute limits of the library apply (1 to 50000 pixels, ratio 0.01 to 10.0, quality 0 to 100). A value of the wrong type throws an `InvalidTypeException` (a numeric string such as `"4000"` is refused, an integer is accepted for a ratio).
+
 - `minWidth` (int|null) - Minimum width in pixels
 - `maxWidth` (int|null) - Maximum width in pixels
 - `minHeight` (int|null) - Minimum height in pixels

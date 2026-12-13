@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\ImageResizer\Tests;
 
+use Guillaumetissier\ImageResizer\Exceptions\InvalidTypeException;
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -292,25 +293,6 @@ final class ImageResizerConfigTest extends TestCase
         $this->assertSame(2000, $config->maxHeight);
     }
 
-    public function testEdgeCaseWithAllNullValues(): void
-    {
-        $config = new ImageResizerConfig([
-            'minWidth' => null,
-            'maxWidth' => null,
-            'minHeight' => null,
-            'maxHeight' => null,
-            'minRatio' => null,
-            'maxRatio' => null,
-            'minQuality' => null,
-            'maxQuality' => null,
-        ]);
-
-        // Should still have defaults applied
-        $this->assertSame(100, $config->minWidth);
-        $this->assertSame(2000, $config->maxWidth);
-        $this->assertSame(80, $config->defaultQuality);
-    }
-
     public function testConfigurationConsistency(): void
     {
         $config = new ImageResizerConfig([
@@ -335,28 +317,113 @@ final class ImageResizerConfigTest extends TestCase
     }
 
     /**
-     * @param array{maxSourcePixels?: int|null} $config
+     * @param array<string, mixed>                                        $config
+     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected Expected values of toArray(), or the expected exception
      */
     #[DataProvider('dataConstruct')]
-    public function testConstruct(array $config, ?int $expectedMaxSourcePixels): void
+    public function testConstruct(array $config, array|string $expected): void
     {
+        if (is_string($expected)) {
+            $this->expectException($expected);
+        }
+
+        /* @phpstan-ignore argument.type (wrong types are part of the test) */
         $resizerConfig = new ImageResizerConfig($config);
 
-        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->maxSourcePixels);
-        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->toArray()['maxSourcePixels']);
-        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->merge([])->maxSourcePixels);
+        $this->assertConfig($expected, $resizerConfig);
+        $this->assertConfig($expected, $resizerConfig->merge([]));
     }
 
     /**
-     * @return array<string, array{array{maxSourcePixels?: int|null}, int|null}>
+     * @return array<string, array{array<string, mixed>, array<string, int|float|bool|null>|class-string<\Throwable>}>
      */
     public static function dataConstruct(): array
     {
-        return [
-            'no source limit by default' => [[], null],
-            'explicit null' => [['maxSourcePixels' => null], null],
-            'source limit' => [['maxSourcePixels' => 1_000_000], 1_000_000],
-            'source limit constrained to 1' => [['maxSourcePixels' => 0], 1],
+        $noLimits = [
+            'minWidth' => null,
+            'maxWidth' => null,
+            'minHeight' => null,
+            'maxHeight' => null,
+            'maxSourcePixels' => null,
+            'minRatio' => null,
+            'maxRatio' => null,
+            'minQuality' => null,
+            'maxQuality' => null,
         ];
+
+        return [
+            'missing options take the default values' => [[], [
+                'minWidth' => 100,
+                'maxWidth' => 2000,
+                'minHeight' => 100,
+                'maxHeight' => 2000,
+                'maxSourcePixels' => null,
+                'minRatio' => 0.01,
+                'maxRatio' => 10.0,
+                'minQuality' => 0,
+                'maxQuality' => 100,
+                'defaultQuality' => 80,
+                'defaultInterlace' => false,
+            ]],
+            'null removes the limits' => [$noLimits, $noLimits + ['defaultQuality' => 80]],
+            'null default values take the default values' => [
+                ['defaultQuality' => null, 'defaultInterlace' => null],
+                ['defaultQuality' => 80, 'defaultInterlace' => false],
+            ],
+            'integer ratios' => [['minRatio' => 1, 'maxRatio' => 2], ['minRatio' => 1.0, 'maxRatio' => 2.0]],
+            'source limit' => [['maxSourcePixels' => 1_000_000], ['maxSourcePixels' => 1_000_000]],
+            'source limit constrained to 1' => [['maxSourcePixels' => 0], ['maxSourcePixels' => 1]],
+            'string dimension' => [['maxWidth' => '4000'], InvalidTypeException::class],
+            'float dimension' => [['minHeight' => 10.5], InvalidTypeException::class],
+            'string source limit' => [['maxSourcePixels' => '1000000'], InvalidTypeException::class],
+            'string ratio' => [['minRatio' => '0.5'], InvalidTypeException::class],
+            'boolean quality' => [['maxQuality' => true], InvalidTypeException::class],
+            'float default quality' => [['defaultQuality' => 85.0], InvalidTypeException::class],
+            'integer interlace' => [['defaultInterlace' => 1], InvalidTypeException::class],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed>                                        $override
+     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected Expected values of toArray(), or the expected exception
+     */
+    #[DataProvider('dataMerge')]
+    public function testMerge(array $override, array|string $expected): void
+    {
+        if (is_string($expected)) {
+            $this->expectException($expected);
+        }
+
+        /* @phpstan-ignore argument.type (wrong types are part of the test) */
+        $this->assertConfig($expected, ImageResizerConfig::safe()->merge($override));
+    }
+
+    /**
+     * @return array<string, array{array<string, mixed>, array<string, int|float|bool|null>|class-string<\Throwable>}>
+     */
+    public static function dataMerge(): array
+    {
+        return [
+            'keeps the values' => [[], ['minWidth' => 10, 'maxWidth' => 8000, 'maxSourcePixels' => 40_000_000]],
+            'overrides a value' => [['maxWidth' => 5000], ['minWidth' => 10, 'maxWidth' => 5000]],
+            'null removes a limit' => [['maxWidth' => null, 'maxSourcePixels' => null], ['minWidth' => 10, 'maxWidth' => null, 'maxSourcePixels' => null]],
+            'wrong type' => [['maxWidth' => '5000'], InvalidTypeException::class],
+        ];
+    }
+
+    /**
+     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected
+     */
+    private function assertConfig(array|string $expected, ImageResizerConfig $config): void
+    {
+        if (is_string($expected)) {
+            self::fail("$expected expected.");
+        }
+
+        $actual = $config->toArray();
+        foreach ($expected as $key => $value) {
+            $this->assertArrayHasKey($key, $actual);
+            $this->assertSame($value, $actual[$key], $key);
+        }
     }
 }

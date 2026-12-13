@@ -4,20 +4,23 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\ImageResizer;
 
+use Guillaumetissier\ImageResizer\Exceptions\InvalidTypeException;
+
 /**
  * Configuration for ImageResizer.
  *
- * All values are automatically constrained to valid ranges.
- * Invalid values are silently adjusted to nearest valid value.
+ * Values out of the absolute limits below are silently adjusted to the nearest valid value.
+ * A null minimum or maximum removes that limit: only the absolute limits then apply.
+ * A value of the wrong type throws an InvalidTypeException.
  */
 final class ImageResizerConfig
 {
-    private const ABSOLUTE_MIN_DIMENSION = 1;
-    private const ABSOLUTE_MAX_DIMENSION = 50000;
-    private const ABSOLUTE_MIN_RATIO = 0.01;
-    private const ABSOLUTE_MAX_RATIO = 10.0;
-    private const ABSOLUTE_MIN_QUALITY = 0;
-    private const ABSOLUTE_MAX_QUALITY = 100;
+    public const ABSOLUTE_MIN_DIMENSION = 1;
+    public const ABSOLUTE_MAX_DIMENSION = 50000;
+    public const ABSOLUTE_MIN_RATIO = 0.01;
+    public const ABSOLUTE_MAX_RATIO = 10.0;
+    public const ABSOLUTE_MIN_QUALITY = 0;
+    public const ABSOLUTE_MAX_QUALITY = 100;
 
     private const DEFAULT_QUALITY = 80;
     private const DEFAULT_MIN = 100;
@@ -64,7 +67,9 @@ final class ImageResizerConfig
      *     maxQuality?: int|null,
      *     defaultQuality?: int,
      *     defaultInterlace?: bool
-     * } $config Configuration array
+     * } $config Configuration array: a missing option takes its default value, a null minimum or maximum removes that limit
+     *
+     * @throws InvalidTypeException If an option has the wrong type
      *
      * @example
      * $config = new ImageResizerConfig([
@@ -76,10 +81,10 @@ final class ImageResizerConfig
     public function __construct(array $config = [])
     {
         // Constrain dimensions
-        $this->minWidth = $this->constrainDimension($config['minWidth'] ?? self::DEFAULT_MIN);
-        $this->maxWidth = $this->constrainDimension($config['maxWidth'] ?? self::DEFAULT_MAX);
-        $this->minHeight = $this->constrainDimension($config['minHeight'] ?? self::DEFAULT_MIN);
-        $this->maxHeight = $this->constrainDimension($config['maxHeight'] ?? self::DEFAULT_MAX);
+        $this->minWidth = $this->constrainDimension(self::intOption($config, 'minWidth', self::DEFAULT_MIN));
+        $this->maxWidth = $this->constrainDimension(self::intOption($config, 'maxWidth', self::DEFAULT_MAX));
+        $this->minHeight = $this->constrainDimension(self::intOption($config, 'minHeight', self::DEFAULT_MIN));
+        $this->maxHeight = $this->constrainDimension(self::intOption($config, 'maxHeight', self::DEFAULT_MAX));
 
         // Ensure min <= max for dimensions
         if (null !== $this->minWidth && null !== $this->maxWidth && $this->minWidth > $this->maxWidth) {
@@ -90,12 +95,12 @@ final class ImageResizerConfig
         }
 
         // Constrain source size
-        $maxSourcePixels = $config['maxSourcePixels'] ?? null;
+        $maxSourcePixels = self::intOption($config, 'maxSourcePixels', null);
         $this->maxSourcePixels = null === $maxSourcePixels ? null : max(1, $maxSourcePixels);
 
         // Constrain ratios
-        $this->minRatio = $this->constrainRatio($config['minRatio'] ?? self::ABSOLUTE_MIN_RATIO);
-        $this->maxRatio = $this->constrainRatio($config['maxRatio'] ?? self::ABSOLUTE_MAX_RATIO);
+        $this->minRatio = $this->constrainRatio(self::floatOption($config, 'minRatio', self::ABSOLUTE_MIN_RATIO));
+        $this->maxRatio = $this->constrainRatio(self::floatOption($config, 'maxRatio', self::ABSOLUTE_MAX_RATIO));
 
         // Ensure min <= max for ratio
         if (null !== $this->minRatio && null !== $this->maxRatio && $this->minRatio > $this->maxRatio) {
@@ -103,9 +108,11 @@ final class ImageResizerConfig
         }
 
         // Constrain qualities
-        $this->minQuality = $this->constrainQuality($config['minQuality'] ?? self::ABSOLUTE_MIN_QUALITY);
-        $this->maxQuality = $this->constrainQuality($config['maxQuality'] ?? self::ABSOLUTE_MAX_QUALITY);
-        $this->defaultQuality = $this->constrainQuality($config['defaultQuality'] ?? self::DEFAULT_QUALITY);
+        $this->minQuality = $this->constrainQuality(self::intOption($config, 'minQuality', self::ABSOLUTE_MIN_QUALITY));
+        $this->maxQuality = $this->constrainQuality(self::intOption($config, 'maxQuality', self::ABSOLUTE_MAX_QUALITY));
+        $this->defaultQuality = $this->constrainQuality(
+            self::intOption($config, 'defaultQuality', null) ?? self::DEFAULT_QUALITY
+        );
 
         // Ensure min <= max for quality
         if (null !== $this->minQuality && null !== $this->maxQuality && $this->minQuality > $this->maxQuality) {
@@ -120,35 +127,103 @@ final class ImageResizerConfig
             $this->defaultQuality = $this->maxQuality;
         }
 
-        $this->defaultInterlace = $config['defaultInterlace'] ?? false;
+        $this->defaultInterlace = self::boolOption($config, 'defaultInterlace') ?? false;
+    }
+
+    /**
+     * Read an integer option.
+     *
+     * @param array<mixed> $config
+     *
+     * @throws InvalidTypeException If the option is neither null nor an integer
+     */
+    private static function intOption(array $config, string $key, ?int $default): ?int
+    {
+        if (!array_key_exists($key, $config)) {
+            return $default;
+        }
+
+        $value = $config[$key];
+        if (null !== $value && !is_int($value)) {
+            throw InvalidTypeException::notInt($key, $value);
+        }
+
+        return $value;
+    }
+
+    /**
+     * Read a float option; an integer is accepted.
+     *
+     * @param array<mixed> $config
+     *
+     * @throws InvalidTypeException If the option is neither null nor a number
+     */
+    private static function floatOption(array $config, string $key, float $default): ?float
+    {
+        if (!array_key_exists($key, $config)) {
+            return $default;
+        }
+
+        $value = $config[$key];
+        if (null === $value) {
+            return null;
+        }
+        if (!is_float($value) && !is_int($value)) {
+            throw InvalidTypeException::notFloat($key, $value);
+        }
+
+        return (float) $value;
+    }
+
+    /**
+     * Read a boolean option.
+     *
+     * @param array<mixed> $config
+     *
+     * @throws InvalidTypeException If the option is neither null nor a boolean
+     */
+    private static function boolOption(array $config, string $key): ?bool
+    {
+        $value = $config[$key] ?? null;
+        if (null !== $value && !is_bool($value)) {
+            throw InvalidTypeException::notBool($key, $value);
+        }
+
+        return $value;
     }
 
     /**
      * Constrain dimension to valid range.
+     *
+     * @return ($value is null ? null : int)
      */
-    private function constrainDimension(int $value): int
+    private function constrainDimension(?int $value): ?int
     {
-        return max(self::ABSOLUTE_MIN_DIMENSION, min($value, self::ABSOLUTE_MAX_DIMENSION));
+        return null === $value ? null : max(self::ABSOLUTE_MIN_DIMENSION, min($value, self::ABSOLUTE_MAX_DIMENSION));
     }
 
     /**
      * Constrain ratio to valid range.
+     *
+     * @return ($value is null ? null : float)
      */
-    private function constrainRatio(float $value): float
+    private function constrainRatio(?float $value): ?float
     {
-        return max(self::ABSOLUTE_MIN_RATIO, min($value, self::ABSOLUTE_MAX_RATIO));
+        return null === $value ? null : max(self::ABSOLUTE_MIN_RATIO, min($value, self::ABSOLUTE_MAX_RATIO));
     }
 
     /**
      * Constrain quality to valid range.
+     *
+     * @return ($value is null ? null : int)
      */
-    private function constrainQuality(int $value): int
+    private function constrainQuality(?int $value): ?int
     {
-        return max(self::ABSOLUTE_MIN_QUALITY, min($value, self::ABSOLUTE_MAX_QUALITY));
+        return null === $value ? null : max(self::ABSOLUTE_MIN_QUALITY, min($value, self::ABSOLUTE_MAX_QUALITY));
     }
 
     /**
-     * Create default config (no constraints).
+     * Create default config: width and height from 100 to 2000 pixels, any ratio and quality.
      */
     public static function default(): self
     {

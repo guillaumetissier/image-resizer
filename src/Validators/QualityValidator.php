@@ -28,8 +28,8 @@ final class QualityValidator implements ValidatorInterface
 
     public function __construct(ImageResizerConfig $config)
     {
-        $this->minQuality = $config->minQuality;
-        $this->maxQuality = $config->maxQuality;
+        $this->minQuality = $config->minQuality ?? ImageResizerConfig::ABSOLUTE_MIN_QUALITY;
+        $this->maxQuality = $config->maxQuality ?? ImageResizerConfig::ABSOLUTE_MAX_QUALITY;
     }
 
     /**

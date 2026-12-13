@@ -25,8 +25,8 @@ final class RatioValidator implements ValidatorInterface
 
     public function __construct(ImageResizerConfig $config)
     {
-        $this->minRatio = $config->minRatio;
-        $this->maxRatio = $config->maxRatio;
+        $this->minRatio = $config->minRatio ?? ImageResizerConfig::ABSOLUTE_MIN_RATIO;
+        $this->maxRatio = $config->maxRatio ?? ImageResizerConfig::ABSOLUTE_MAX_RATIO;
     }
 
     /**
