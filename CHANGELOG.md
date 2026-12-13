@@ -5,11 +5,22 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [2.1.0] - 2026-12-13
+
+### ⚠️ Stricter validation
+`resize()` now checks the computed dimensions and the size of the source image. Some calls that produced an image before now throw an `InvalidRangeException`: those whose resized image is out of the width or height limits of the configuration, and, with the `safe()` and `strict()` profiles, those whose source image exceeds 40 or 25 megapixels.
 
 ### Added
+- `maxSourcePixels` configuration option: maximum number of pixels (width x height) of a source image, `null` (default) for no limit. `resize()` refuses a larger source before loading it, which protects against decompression bombs (a small file with huge dimensions exhausting the memory). `safe()` sets it to 40 000 000 and `strict()` to 25 000 000.
+- `SourceDimensionsValidator`, `ImageDimensions::getPixels()` and `InvalidRangeException::belowMinimum()`
 - GitHub Actions workflow running PHPUnit on PHP 8.1 to 8.5 (plus the lowest dependencies on PHP 8.1), PHPStan and PHP CS Fixer in check mode
 - PHPStan at level max on `src` and `tests` (`composer phpstan`), with `phpstan-baseline.neon` holding the errors whose fix would change the behavior
+
+### Fixed
+- A computed dimension rounded to 0 (e.g. a fixed width of 100 on a 4000x10 image) made GD throw a `ValueError`: computed dimensions are now at least 1 pixel, and `ImageDimensions` refuses dimensions lower than 1 with an `InvalidRangeException`.
+- When GD cannot create the scaled image, a `CannotCreateImageException` is thrown instead of a `TypeError`.
+- The dimensions computed by the fixed width, fixed height and proportional modes were not checked against the limits of the configuration (e.g. a fixed height of 100 on a 4000x10 image gave a 40000x100 image with `safe()`, whose maximum width is 8000): they are now validated like the values you set.
+- A source image with huge dimensions (e.g. a 640 KB PNG of 15000x15000 pixels) could exhaust the memory with a fatal error, which cannot be caught: see `maxSourcePixels`.
 
 ### Changed
 - Fix the PHPStan errors which do not change the behavior: precise PHPDoc types (option `mode` is an `int`), typed getters in `EnumKeyedArray` and `AbstractImageResizer`, removal of the unused private method `ImageResizer::validateDirectory()`, typed mocks and data providers in the tests

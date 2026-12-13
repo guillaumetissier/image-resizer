@@ -30,7 +30,7 @@ final class FixedWidthCalculator implements DimensionCalculatorInterface
     public function calculateDimensions(ImageDimensions $originalDimensions): ImageDimensions
     {
         return new ImageDimensions(
-            (int) round($this->width * $originalDimensions->getHeight() / $originalDimensions->getWidth()),
+            max(1, (int) round($this->width * $originalDimensions->getHeight() / $originalDimensions->getWidth())),
             $this->width
         );
     }

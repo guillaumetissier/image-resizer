@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\ImageResizer\Tests;
 
 use Guillaumetissier\ImageResizer\Constants\Options;
+use Guillaumetissier\ImageResizer\Constants\ResizeType;
 use Guillaumetissier\ImageResizer\Constants\Transformations;
 use Guillaumetissier\ImageResizer\DimensionCalculator\DimensionCalculatorFactoryInterface;
 use Guillaumetissier\ImageResizer\DimensionCalculator\DimensionCalculatorInterface;
@@ -21,12 +22,14 @@ use Guillaumetissier\ImageResizer\Validators\InterlaceValidator;
 use Guillaumetissier\ImageResizer\Validators\QualityValidator;
 use Guillaumetissier\ImageResizer\Validators\RatioValidator;
 use Guillaumetissier\ImageResizer\Validators\ScaleModeValidator;
+use Guillaumetissier\ImageResizer\Validators\SourceDimensionsValidator;
 use Guillaumetissier\ImageResizer\Validators\SourceFileValidator;
 use Guillaumetissier\ImageResizer\Validators\TargetDirValidator;
 use Guillaumetissier\ImageResizer\Validators\ValidatorFactoryInterface;
 use Guillaumetissier\ImageResizer\Validators\ValidatorInterface;
 use Guillaumetissier\ImageResizer\Validators\WidthValidator;
 use Guillaumetissier\PathUtilities\Path;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -81,6 +84,23 @@ final class ImageResizerTest extends TestCase
         );
 
         return $instance;
+    }
+
+    /**
+     * Validators created by resize(): the given ones, plus mocks for the source dimensions and the resized width and height.
+     *
+     * @param list<array{string, ImageResizerConfig, ValidatorInterface}> $validators
+     *
+     * @return list<array{string, ImageResizerConfig, ValidatorInterface}>
+     */
+    private function resizeValidatorMap(array $validators): array
+    {
+        return [
+            ...$validators,
+            [SourceDimensionsValidator::class, $this->config, $this->createMock(ValidatorInterface::class)],
+            [WidthValidator::class, $this->config, $this->createMock(ValidatorInterface::class)],
+            [HeightValidator::class, $this->config, $this->createMock(ValidatorInterface::class)],
+        ];
     }
 
     public function testCreateFactoryMethod(): void
@@ -285,10 +305,11 @@ final class ImageResizerTest extends TestCase
                 return $path instanceof Path && $path->absolutePath() === $sourceFile;
             }));
 
-        $this->validatorFactory->expects($this->once())
+        $this->validatorFactory->expects($this->exactly(4))
             ->method('create')
-            ->with(SourceFileValidator::class, $this->config)
-            ->willReturn($sourceFileValidator);
+            ->willReturnMap($this->resizeValidatorMap([
+                [SourceFileValidator::class, $this->config, $sourceFileValidator],
+            ]));
 
         // Mock other dependencies
         $oldDimensions = new ImageDimensions(1000, 800);
@@ -350,12 +371,12 @@ final class ImageResizerTest extends TestCase
         $targetDirValidator->expects($this->once())
             ->method('validate');
 
-        $this->validatorFactory->expects($this->exactly(2))
+        $this->validatorFactory->expects($this->exactly(5))
             ->method('create')
-            ->willReturnMap([
+            ->willReturnMap($this->resizeValidatorMap([
                 [SourceFileValidator::class, $this->config, $sourceFileValidator],
                 [TargetDirValidator::class, $this->config, $targetDirValidator],
-            ]);
+            ]));
 
         // Mock other dependencies
         $oldDimensions = new ImageDimensions(1000, 800);
@@ -394,10 +415,11 @@ final class ImageResizerTest extends TestCase
         $sourceFileValidator = $this->createMock(ValidatorInterface::class);
 
         // Should only validate source, not target directory since target exists
-        $this->validatorFactory->expects($this->once())
+        $this->validatorFactory->expects($this->exactly(4))
             ->method('create')
-            ->with(SourceFileValidator::class, $this->config)
-            ->willReturn($sourceFileValidator);
+            ->willReturnMap($this->resizeValidatorMap([
+                [SourceFileValidator::class, $this->config, $sourceFileValidator],
+            ]));
 
         // Mock other dependencies
         $oldDimensions = new ImageDimensions(1000, 800);
@@ -475,9 +497,11 @@ final class ImageResizerTest extends TestCase
 
         $sourceFileValidator = $this->createMock(ValidatorInterface::class);
 
-        $this->validatorFactory->expects($this->once())
+        $this->validatorFactory->expects($this->exactly(4))
             ->method('create')
-            ->willReturn($sourceFileValidator);
+            ->willReturnMap($this->resizeValidatorMap([
+                [SourceFileValidator::class, $this->config, $sourceFileValidator],
+            ]));
 
         $oldDimensions = new ImageDimensions(1000, 800);
         $newDimensions = new ImageDimensions(500, 400);
@@ -509,5 +533,68 @@ final class ImageResizerTest extends TestCase
 
         $resizer = $this->createImageResizer();
         $resizer->resize($sourceFile);
+    }
+
+    /**
+     * Resize real images with the real dependencies.
+     *
+     * @param array{setHeight?: int, setWidth?: int, setRatio?: int|float} $transformations
+     * @param positive-int                                                 $sourceWidth
+     * @param positive-int                                                 $sourceHeight
+     * @param array{int, int}|null                                         $expectedSize      Width and height of the resized image
+     * @param class-string<\Throwable>|null                                $expectedException
+     */
+    #[DataProvider('dataResize')]
+    public function testResize(
+        ImageResizerConfig $config,
+        ResizeType $type,
+        array $transformations,
+        int $sourceWidth,
+        int $sourceHeight,
+        ?array $expectedSize,
+        ?string $expectedException,
+    ): void {
+        $sourceFile = $this->testDir.'/source.jpg';
+        $targetFile = $this->testDir.'/target.jpg';
+        imagejpeg(imagecreatetruecolor($sourceWidth, $sourceHeight) ?: self::fail('Cannot create the image.'), $sourceFile);
+
+        $resizer = ImageResizer::create($config)
+            ->setResizeType($type)
+            ->setTransformations($transformations);
+
+        if (null !== $expectedException) {
+            $this->expectException($expectedException);
+        }
+
+        $resizer->resize($sourceFile, $targetFile);
+
+        $size = getimagesize($targetFile) ?: self::fail('Cannot read the size of the resized image.');
+        $this->assertSame($expectedSize, [$size[0], $size[1]]);
+    }
+
+    /**
+     * @return array<string, array{
+     *     ImageResizerConfig,
+     *     ResizeType,
+     *     array{setHeight?: int, setWidth?: int, setRatio?: int|float},
+     *     positive-int,
+     *     positive-int,
+     *     array{int, int}|null,
+     *     class-string<\Throwable>|null
+     * }>
+     */
+    public static function dataResize(): array
+    {
+        $noLimits = new ImageResizerConfig(['minWidth' => 1, 'minHeight' => 1, 'minRatio' => 0.01]);
+
+        return [
+            'ratio' => [ImageResizerConfig::safe(), ResizeType::PROPORTIONAL, ['setRatio' => 0.5], 400, 300, [200, 150], null],
+            'dimensions rounded to 0 are kept at 1' => [$noLimits, ResizeType::PROPORTIONAL, ['setRatio' => 0.1], 4, 4, [1, 1], null],
+            'computed width above maxWidth' => [ImageResizerConfig::safe(), ResizeType::FIXED_HEIGHT, ['setHeight' => 100], 4000, 10, null, InvalidRangeException::class],
+            'computed height below minHeight' => [ImageResizerConfig::safe(), ResizeType::FIXED_WIDTH, ['setWidth' => 100], 2000, 10, null, InvalidRangeException::class],
+            'computed width below minWidth' => [ImageResizerConfig::safe(), ResizeType::PROPORTIONAL, ['setRatio' => 0.5], 15, 400, null, InvalidRangeException::class],
+            'source within maxSourcePixels' => [new ImageResizerConfig(['maxSourcePixels' => 10000]), ResizeType::FIXED_WIDTH, ['setWidth' => 200], 100, 100, [200, 200], null],
+            'source above maxSourcePixels' => [new ImageResizerConfig(['maxSourcePixels' => 9999]), ResizeType::FIXED_WIDTH, ['setWidth' => 200], 100, 100, null, InvalidRangeException::class],
+        ];
     }
 }

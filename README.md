@@ -153,14 +153,14 @@ $resizer = ImageResizer::create(ImageResizerConfig::print());
 
 ### Profile Specifications
 
-| Profile | Max Width | Max Height | Quality Range | Ratio Range | Use Case |
-|---------|-----------|------------|---------------|-------------|----------|
-| `default()` | 2000px | 2000px | 0-100 | 0.01-10.0 | Standard usage |
-| `safe()` | 8000px | 8000px | 50-95 | 0.1-2.0 | Public websites |
-| `strict()` | 4000px | 4000px | 60-90 | 0.5-1.0 | Secure environments |
-| `thumbnail()` | 500px | 500px | 70-85 | - | Thumbnails |
-| `web()` | 2000px | 2000px | 70-90 | - | Web images |
-| `print()` | 10000px | 10000px | 85-100 | - | Print quality |
+| Profile | Max Width | Max Height | Max Source Size | Quality Range | Ratio Range | Use Case |
+|---------|-----------|------------|-----------------|---------------|-------------|----------|
+| `default()` | 2000px | 2000px | - | 0-100 | 0.01-10.0 | Standard usage |
+| `safe()` | 8000px | 8000px | 40 Mpx | 50-95 | 0.1-2.0 | Public websites |
+| `strict()` | 4000px | 4000px | 25 Mpx | 60-90 | 0.5-1.0 | Secure environments |
+| `thumbnail()` | 500px | 500px | - | 70-85 | - | Thumbnails |
+| `web()` | 2000px | 2000px | - | 70-90 | - | Web images |
+| `print()` | 10000px | 10000px | - | 85-100 | - | Print quality |
 
 ### Custom Configuration
 
@@ -174,6 +174,7 @@ $config = new ImageResizerConfig([
     'maxWidth' => 3000,             // Maximum width in pixels
     'minHeight' => 100,             // Minimum height in pixels
     'maxHeight' => 3000,            // Maximum height in pixels
+    'maxSourcePixels' => 40_000_000, // Maximum size of the source image (width x height), null for no limit
     'minRatio' => 0.5,              // Minimum aspect ratio (width/height)
     'maxRatio' => 2.0,              // Maximum aspect ratio
     'minQuality' => 60,             // Minimum JPEG quality (0-100)
@@ -204,6 +205,10 @@ try {
     echo "Validation error: " . $e->getMessage();
 }
 ```
+
+The limits apply to the values you set and to the dimensions computed by `resize()`: with `ResizeType::FIXED_WIDTH`, for example, the computed height must also be within `minHeight` and `maxHeight`. A computed dimension is never lower than 1 pixel.
+
+With `maxSourcePixels`, `resize()` refuses a source image whose width x height exceeds the limit, before loading it. GD decompresses the whole image in memory (about 5 bytes per pixel or more), so a small file with huge dimensions could otherwise exhaust the memory of the PHP process.
 
 ### Common Exceptions
 
@@ -392,6 +397,7 @@ public function __construct(array $config = [])
 - `maxWidth` (int|null) - Maximum width in pixels
 - `minHeight` (int|null) - Minimum height in pixels
 - `maxHeight` (int|null) - Maximum height in pixels
+- `maxSourcePixels` (int|null) - Maximum number of pixels (width x height) of the source image, null (default) for no limit
 - `minRatio` (float|null) - Minimum aspect ratio
 - `maxRatio` (float|null) - Maximum aspect ratio
 - `minQuality` (int|null) - Minimum quality (0-100)

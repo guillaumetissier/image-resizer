@@ -31,7 +31,7 @@ final class FixedHeightCalculator implements DimensionCalculatorInterface
     {
         return new ImageDimensions(
             $this->height,
-            (int) round($this->height * $originalDimensions->getWidth() / $originalDimensions->getHeight())
+            max(1, (int) round($this->height * $originalDimensions->getWidth() / $originalDimensions->getHeight()))
         );
     }
 }

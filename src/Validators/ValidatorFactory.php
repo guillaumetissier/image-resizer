@@ -15,6 +15,7 @@ final class ValidatorFactory implements ValidatorFactoryInterface
             RatioValidator::class => new RatioValidator($config),
             InterlaceValidator::class => new InterlaceValidator(),
             ScaleModeValidator::class => new ScaleModeValidator(),
+            SourceDimensionsValidator::class => new SourceDimensionsValidator($config),
             SourceFileValidator::class => new SourceFileValidator(),
             TargetDirValidator::class => new TargetDirValidator(),
         };

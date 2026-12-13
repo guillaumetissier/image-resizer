@@ -11,6 +11,7 @@ use Guillaumetissier\ImageResizer\ImageDimensions;
 use Guillaumetissier\ImageResizer\ImageResizer\JpegImageResizer;
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
 use Guillaumetissier\PathUtilities\Path;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class JpegImageResizerTest extends TestCase
@@ -93,5 +94,35 @@ final class JpegImageResizerTest extends TestCase
             new Path('/invalid/path/target.jpg'),
             new ImageDimensions(10, 10)
         );
+    }
+
+    /**
+     * @param class-string<\Throwable>|null $expectedException
+     */
+    #[DataProvider('dataResize')]
+    public function testResize(int $height, int $width, ?string $expectedException): void
+    {
+        if (null !== $expectedException) {
+            $this->expectException($expectedException);
+        }
+
+        $resizer = new JpegImageResizer(self::$config, []);
+        $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), new ImageDimensions($height, $width));
+
+        $size = getimagesize($this->targetFile) ?: self::fail('Cannot read the size of the resized image.');
+        $this->assertSame([$width, $height], [$size[0], $size[1]]);
+    }
+
+    /**
+     * @return array<string, array{int, int, class-string<\Throwable>|null}>
+     */
+    public static function dataResize(): array
+    {
+        return [
+            'downscale' => [40, 60, null],
+            'one pixel' => [1, 1, null],
+            // GD refuses to allocate such an image: imagescale() returns false.
+            'too large for GD' => [3_200_000, 8000, CannotCreateImageException::class],
+        ];
     }
 }

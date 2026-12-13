@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Guillaumetissier\ImageResizer\Tests;
 
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class ImageResizerConfigTest extends TestCase
@@ -213,6 +214,7 @@ final class ImageResizerConfigTest extends TestCase
         $this->assertSame(8000, $config->maxWidth);
         $this->assertSame(10, $config->minHeight);
         $this->assertSame(8000, $config->maxHeight);
+        $this->assertSame(40_000_000, $config->maxSourcePixels);
         $this->assertSame(0.1, $config->minRatio);
         $this->assertSame(2.0, $config->maxRatio);
         $this->assertSame(50, $config->minQuality);
@@ -229,6 +231,7 @@ final class ImageResizerConfigTest extends TestCase
         $this->assertSame(4000, $config->maxWidth);
         $this->assertSame(100, $config->minHeight);
         $this->assertSame(4000, $config->maxHeight);
+        $this->assertSame(25_000_000, $config->maxSourcePixels);
         $this->assertSame(0.5, $config->minRatio);
         $this->assertSame(1.0, $config->maxRatio);
         $this->assertSame(60, $config->minQuality);
@@ -329,5 +332,31 @@ final class ImageResizerConfigTest extends TestCase
         // Verify defaultQuality is within bounds
         $this->assertGreaterThanOrEqual($config->minQuality, $config->defaultQuality);
         $this->assertLessThanOrEqual($config->maxQuality, $config->defaultQuality);
+    }
+
+    /**
+     * @param array{maxSourcePixels?: int|null} $config
+     */
+    #[DataProvider('dataConstruct')]
+    public function testConstruct(array $config, ?int $expectedMaxSourcePixels): void
+    {
+        $resizerConfig = new ImageResizerConfig($config);
+
+        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->maxSourcePixels);
+        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->toArray()['maxSourcePixels']);
+        $this->assertSame($expectedMaxSourcePixels, $resizerConfig->merge([])->maxSourcePixels);
+    }
+
+    /**
+     * @return array<string, array{array{maxSourcePixels?: int|null}, int|null}>
+     */
+    public static function dataConstruct(): array
+    {
+        return [
+            'no source limit by default' => [[], null],
+            'explicit null' => [['maxSourcePixels' => null], null],
+            'source limit' => [['maxSourcePixels' => 1_000_000], 1_000_000],
+            'source limit constrained to 1' => [['maxSourcePixels' => 0], 1],
+        ];
     }
 }
