@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Guillaumetissier\ImageResizer\Constants;
 
 use Guillaumetissier\ImageResizer\Exceptions\InvalidTypeException;
