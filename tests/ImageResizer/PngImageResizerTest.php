@@ -150,6 +150,33 @@ final class PngImageResizerTest extends TestCase
         ];
     }
 
+    /**
+     * The quality, from 0 to 100, becomes a PNG compression level from 9 to 0.
+     */
+    #[DataProvider('dataSave')]
+    public function testSave(int $quality): void
+    {
+        $resizer = new PngImageResizer(self::$config, [Options::QUALITY->value => $quality]);
+        $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), new ImageDimensions(40, 60));
+
+        $infos = getimagesize($this->targetFile) ?: self::fail('Cannot read the size of the resized image.');
+        $this->assertSame([60, 40, IMAGETYPE_PNG], [$infos[0], $infos[1], $infos[2]]);
+    }
+
+    /**
+     * @return array<string, array{int}>
+     */
+    public static function dataSave(): array
+    {
+        return [
+            'lowest quality' => [0],
+            'quality rounded to level 10' => [5],
+            'quality rounded to level 9' => [6],
+            'medium quality' => [50],
+            'highest quality' => [100],
+        ];
+    }
+
     private static function pixel(\GdImage $image, int $x, int $y): int
     {
         $color = imagecolorat($image, $x, $y);

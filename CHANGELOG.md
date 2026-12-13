@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.2] - 2026-12-13
+
+### Fixed
+- Saving a PNG with a quality of 5 or lower (allowed by `default()`, whose quality range is 0-100) gave a compression level of 10, while GD accepts 0 to 9: PHP 8.5 threw a `ValueError`, PHP 8.1 wrote an unreadable file without any error. The level is now kept between 0 and 9.
+
 ## [2.1.1] - 2026-12-13
 
 ### Fixed
