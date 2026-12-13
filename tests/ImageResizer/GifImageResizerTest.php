@@ -56,7 +56,7 @@ final class GifImageResizerTest extends TestCase
 
         $this->assertFileExists($this->targetFile);
 
-        $infos = getimagesize($this->targetFile);
+        $infos = getimagesize($this->targetFile) ?: self::fail('Cannot read the size of the resized image.');
 
         $this->assertSame(50, $infos[0]); // width
         $this->assertSame(25, $infos[1]); // height
@@ -80,8 +80,9 @@ final class GifImageResizerTest extends TestCase
     }
 
     /**
-     * @param array{int, int, int} $transparentColor
-     * @param array{int, int, int} $squareColor
+     * @param array{int<0, 255>, int<0, 255>, int<0, 255>} $transparentColor
+     * @param array{int<0, 255>, int<0, 255>, int<0, 255>} $squareColor
+     * @param array{mode?: int}                            $options
      */
     #[DataProvider('dataResize')]
     public function testResize(
@@ -93,8 +94,8 @@ final class GifImageResizerTest extends TestCase
     ): void {
         // 100x100 palette image: transparent background, opaque square from (25, 25) to (74, 74).
         $image = imagecreate(100, 100);
-        $background = imagecolorallocate($image, ...$transparentColor);
-        $square = imagecolorallocate($image, ...$squareColor);
+        $background = self::allocated(imagecolorallocate($image, ...$transparentColor));
+        $square = self::allocated(imagecolorallocate($image, ...$squareColor));
         imagecolortransparent($image, $background);
         imagefilledrectangle(image: $image, x1: 25, y1: 25, x2: 74, y2: 74, color: $square);
         imagegif($image, $this->sourceFile);
@@ -102,7 +103,7 @@ final class GifImageResizerTest extends TestCase
         $resizer = new GifImageResizer(self::$config, $options);
         $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), new ImageDimensions($height, $width));
 
-        $result = imagecreatefromgif($this->targetFile);
+        $result = imagecreatefromgif($this->targetFile) ?: self::fail('Cannot read the resized image.');
         $transparentIndex = imagecolortransparent($result);
 
         $this->assertSame($width, imagesx($result));
@@ -111,12 +112,15 @@ final class GifImageResizerTest extends TestCase
         $this->assertSame($transparentIndex, imagecolorat($result, 0, 0));
         $this->assertSame($transparentIndex, imagecolorat($result, $width - 1, $height - 1));
 
-        $center = imagecolorat($result, intdiv($width, 2), intdiv($height, 2));
+        $center = self::pixel($result, intdiv($width, 2), intdiv($height, 2));
         $this->assertNotSame($transparentIndex, $center);
         $color = imagecolorsforindex($result, $center);
         $this->assertSame($squareColor, [$color['red'], $color['green'], $color['blue']]);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function dataResize(): array
     {
         return [
@@ -126,5 +130,24 @@ final class GifImageResizerTest extends TestCase
             'bicubic scale mode' => [50, 50, [255, 0, 255], [255, 0, 0], [Options::SCALE_MODE->value => IMG_BICUBIC]],
             'opaque pixels share the transparent color' => [50, 50, [255, 0, 0], [255, 0, 0], []],
         ];
+    }
+
+    private static function pixel(\GdImage $image, int $x, int $y): int
+    {
+        $color = imagecolorat($image, $x, $y);
+        if (false === $color) {
+            self::fail('Cannot read a pixel.');
+        }
+
+        return $color;
+    }
+
+    private static function allocated(int|false $color): int
+    {
+        if (false === $color) {
+            self::fail('Cannot allocate a color.');
+        }
+
+        return $color;
     }
 }

@@ -12,9 +12,9 @@ final class InvalidRangeException extends \InvalidArgumentException
     /**
      * Create exception for a value that is not in a set of allowed values.
      *
-     * @param string    $variable The name of the variable whose value is invalid
-     * @param int|float $value    The invalid value
-     * @param array     $values   The allowed values
+     * @param string                  $variable The name of the variable whose value is invalid
+     * @param int|float               $value    The invalid value
+     * @param array<int|float|string> $values   The allowed values
      */
     public static function outOfSet(string $variable, int|float $value, array $values): self
     {

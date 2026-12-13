@@ -26,9 +26,12 @@ final class RatioValidatorTest extends TestCase
     {
         $this->validator->validate($ratio);
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function validRatioProvider(): array
     {
         return [
@@ -52,6 +55,9 @@ final class RatioValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [
@@ -79,6 +85,9 @@ final class RatioValidatorTest extends TestCase
         $this->validator->validate($ratio);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function outOfRangeProvider(): array
     {
         return [

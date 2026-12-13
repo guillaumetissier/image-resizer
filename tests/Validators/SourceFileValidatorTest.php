@@ -26,7 +26,7 @@ final class SourceFileValidatorTest extends TestCase
     protected function tearDown(): void
     {
         if (is_dir($this->testDir)) {
-            array_map('unlink', glob($this->testDir.'/*'));
+            array_map('unlink', glob($this->testDir.'/*') ?: []);
             rmdir($this->testDir);
         }
     }
@@ -42,9 +42,12 @@ final class SourceFileValidatorTest extends TestCase
 
         $this->validator->validate(new Path($file));
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function validFileProvider(): array
     {
         return [
@@ -65,6 +68,9 @@ final class SourceFileValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [
@@ -125,6 +131,9 @@ final class SourceFileValidatorTest extends TestCase
         $this->validator->validate(new Path($file));
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function unsupportedExtensionProvider(): array
     {
         return [

@@ -22,6 +22,8 @@ class ImageResizerFactoryTest extends TestCase
 
     /**
      * @dataProvider createProvider
+     *
+     * @param class-string<object> $expectedResizer
      */
     public function testCreate(Path $path, ImageResizerConfig $config, string $expectedResizer): void
     {

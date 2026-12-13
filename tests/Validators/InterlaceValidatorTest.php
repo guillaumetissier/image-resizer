@@ -24,9 +24,12 @@ final class InterlaceValidatorTest extends TestCase
     {
         $this->validator->validate($interlace);
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function validInterlaceProvider(): array
     {
         return [
@@ -45,6 +48,9 @@ final class InterlaceValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [

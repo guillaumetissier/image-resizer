@@ -54,7 +54,7 @@ final class JpegImageResizerTest extends TestCase
         $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), $newDimensions);
 
         $this->assertFileExists($this->targetFile);
-        $infos = getimagesize($this->targetFile);
+        $infos = getimagesize($this->targetFile) ?: self::fail('Cannot read the size of the resized image.');
         $this->assertSame(60, $infos[0]); // width
         $this->assertSame(40, $infos[1]); // height
     }

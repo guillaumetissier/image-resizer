@@ -1,0 +1,103 @@
+parameters:
+	ignoreErrors:
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\ImageResizer\:\:\$options \(array\{mode\?\: int, quality\?\: int, interlace\?\: bool\}\) does not accept non\-empty\-array\{mode\?\: bool\|int\|string, quality\?\: bool\|int\|string, interlace\?\: bool\|int\|string\}\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/ImageResizer.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\ImageResizer\:\:\$transformations \(array\{setHeight\?\: int, setWidth\?\: int, setRatio\?\: float\|int\}\) does not accept non\-empty\-array\{setHeight\?\: mixed, setWidth\?\: mixed, setRatio\?\: mixed\}\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/ImageResizer.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\ImageResizer\\AbstractImageResizer\:\:\$target \(GdImage\|null\) does not accept GdImage\|false\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/ImageResizer/AbstractImageResizer.php
+
+		-
+			message: '#^Parameter \#1 \$width of function imagecreate expects int\<1, max\>, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/ImageResizer/GifImageResizer.php
+
+		-
+			message: '#^Parameter \#2 \$height of function imagecreate expects int\<1, max\>, int given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/ImageResizer/GifImageResizer.php
+
+		-
+			message: '#^Result of && is always true\.$#'
+			identifier: booleanAnd.alwaysTrue
+			count: 4
+			path: src/ImageResizerConfig.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and float will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 2
+			path: src/ImageResizerConfig.php
+
+		-
+			message: '#^Strict comparison using \!\=\= between null and int will always evaluate to true\.$#'
+			identifier: notIdentical.alwaysTrue
+			count: 8
+			path: src/ImageResizerConfig.php
+
+		-
+			message: '#^Parameter \#2 \$min of method Guillaumetissier\\ImageResizer\\Validators\\BaseSizeValidator\:\:__construct\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Validators/HeightValidator.php
+
+		-
+			message: '#^Parameter \#3 \$max of method Guillaumetissier\\ImageResizer\\Validators\\BaseSizeValidator\:\:__construct\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Validators/HeightValidator.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\Validators\\QualityValidator\:\:\$maxQuality \(int\) does not accept int\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Validators/QualityValidator.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\Validators\\QualityValidator\:\:\$minQuality \(int\) does not accept int\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Validators/QualityValidator.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\Validators\\RatioValidator\:\:\$maxRatio \(float\) does not accept float\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Validators/RatioValidator.php
+
+		-
+			message: '#^Property Guillaumetissier\\ImageResizer\\Validators\\RatioValidator\:\:\$minRatio \(float\) does not accept float\|null\.$#'
+			identifier: assign.propertyType
+			count: 1
+			path: src/Validators/RatioValidator.php
+
+		-
+			message: '#^Match expression does not handle remaining value\: string$#'
+			identifier: match.unhandled
+			count: 1
+			path: src/Validators/ValidatorFactory.php
+
+		-
+			message: '#^Parameter \#2 \$min of method Guillaumetissier\\ImageResizer\\Validators\\BaseSizeValidator\:\:__construct\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Validators/WidthValidator.php
+
+		-
+			message: '#^Parameter \#3 \$max of method Guillaumetissier\\ImageResizer\\Validators\\BaseSizeValidator\:\:__construct\(\) expects int, int\|null given\.$#'
+			identifier: argument.type
+			count: 1
+			path: src/Validators/WidthValidator.php

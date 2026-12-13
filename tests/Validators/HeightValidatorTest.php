@@ -26,9 +26,12 @@ final class HeightValidatorTest extends TestCase
     {
         $this->validator->validate($dimension);
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function validDimensionProvider(): array
     {
         return [
@@ -52,6 +55,9 @@ final class HeightValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [
@@ -81,6 +87,9 @@ final class HeightValidatorTest extends TestCase
         $this->validator->validate($dimension);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function aboveMaximumProvider(): array
     {
         return [

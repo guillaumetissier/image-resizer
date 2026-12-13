@@ -26,7 +26,7 @@ final class TargetDirValidatorTest extends TestCase
     protected function tearDown(): void
     {
         if (is_dir($this->testDir)) {
-            array_map('unlink', glob($this->testDir.'/*'));
+            array_map('unlink', glob($this->testDir.'/*') ?: []);
             rmdir($this->testDir);
         }
     }
@@ -35,7 +35,7 @@ final class TargetDirValidatorTest extends TestCase
     {
         $this->validator->validate(new Path($this->testDir));
 
-        $this->assertTrue(true);
+        $this->addToAssertionCount(1);
     }
 
     /**
@@ -48,6 +48,9 @@ final class TargetDirValidatorTest extends TestCase
         $this->validator->validate($value);
     }
 
+    /**
+     * @return array<array<mixed>>
+     */
     public static function invalidTypeProvider(): array
     {
         return [

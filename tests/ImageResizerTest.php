@@ -27,17 +27,18 @@ use Guillaumetissier\ImageResizer\Validators\ValidatorFactoryInterface;
 use Guillaumetissier\ImageResizer\Validators\ValidatorInterface;
 use Guillaumetissier\ImageResizer\Validators\WidthValidator;
 use Guillaumetissier\PathUtilities\Path;
+use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
 final class ImageResizerTest extends TestCase
 {
-    private ValidatorFactoryInterface $validatorFactory;
+    private ValidatorFactoryInterface&MockObject $validatorFactory;
 
-    private DimensionsReaderInterface $dimensionsReader;
+    private DimensionsReaderInterface&MockObject $dimensionsReader;
 
-    private DimensionCalculatorFactoryInterface $calculatorFactory;
+    private DimensionCalculatorFactoryInterface&MockObject $calculatorFactory;
 
-    private ImageResizerFactoryInterface $imageResizerFactory;
+    private ImageResizerFactoryInterface&MockObject $imageResizerFactory;
 
     private ImageResizerConfig $config;
 
@@ -59,7 +60,7 @@ final class ImageResizerTest extends TestCase
     protected function tearDown(): void
     {
         if (is_dir($this->testDir)) {
-            array_map('unlink', glob("$this->testDir/*"));
+            array_map('unlink', glob("$this->testDir/*") ?: []);
             rmdir($this->testDir);
         }
     }
@@ -67,8 +68,7 @@ final class ImageResizerTest extends TestCase
     private function createImageResizer(?ImageResizerConfig $config = null): ImageResizer
     {
         $reflection = new \ReflectionClass(ImageResizer::class);
-        $constructor = $reflection->getConstructor();
-        $constructor->setAccessible(true);
+        $constructor = new \ReflectionMethod(ImageResizer::class, '__construct');
 
         $instance = $reflection->newInstanceWithoutConstructor();
         $constructor->invoke(

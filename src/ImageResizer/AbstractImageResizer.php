@@ -18,7 +18,7 @@ abstract class AbstractImageResizer implements ImageResizerInterface
 
     /**
      * @param array{
-     *     mode?: string,
+     *     mode?: int,
      *     interlace?: bool,
      *     quality?: int,
      * } $options
@@ -56,18 +56,18 @@ abstract class AbstractImageResizer implements ImageResizerInterface
     protected function scaleImage(ImageDimensions $newDimensions): void
     {
         $this->target = @imagescale(
-            $this->source,
+            $this->sourceImage(),
             $newDimensions->getWidth(),
             $newDimensions->getHeight(),
-            $this->getOption(Options::SCALE_MODE, IMG_BILINEAR_FIXED)
+            $this->scaleMode()
         );
     }
 
     private function interlaceImage(): void
     {
         @imageinterlace(
-            $this->target,
-            $this->getOption(Options::INTERLACE, $this->config->defaultInterlace)
+            $this->targetImage(),
+            $this->interlace()
         );
     }
 
@@ -86,6 +86,37 @@ abstract class AbstractImageResizer implements ImageResizerInterface
     protected function getOption(Options $optionKey, mixed $default): mixed
     {
         return $this->options[$optionKey->value] ?? $default;
+    }
+
+    /**
+     * The source image, once loaded by setSource().
+     */
+    protected function sourceImage(): \GdImage
+    {
+        return $this->source ?? throw new \LogicException('The source image is not loaded.');
+    }
+
+    /**
+     * The scaled image, once created by scaleImage().
+     */
+    protected function targetImage(): \GdImage
+    {
+        return $this->target ?? throw new \LogicException('The target image is not created.');
+    }
+
+    protected function scaleMode(): int
+    {
+        return $this->options[Options::SCALE_MODE->value] ?? IMG_BILINEAR_FIXED;
+    }
+
+    protected function interlace(): bool
+    {
+        return $this->options[Options::INTERLACE->value] ?? $this->config->defaultInterlace;
+    }
+
+    protected function quality(): int
+    {
+        return $this->options[Options::QUALITY->value] ?? $this->config->defaultQuality;
     }
 
     private function extractExtension(Path $path): string

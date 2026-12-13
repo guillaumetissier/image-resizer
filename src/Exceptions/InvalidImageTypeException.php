@@ -8,6 +8,9 @@ use Guillaumetissier\ImageResizer\Constants\ExceptionCodes;
 
 final class InvalidImageTypeException extends \Exception
 {
+    /**
+     * @param string[] $expected
+     */
     public static function invalidImageType(string $imageType, array $expected): self
     {
         return new self("Unsupported type '$imageType'. One of the following types expected: ".implode(', ', $expected));
