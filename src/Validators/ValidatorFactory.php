@@ -6,6 +6,9 @@ use Guillaumetissier\ImageResizer\ImageResizerConfig;
 
 final class ValidatorFactory implements ValidatorFactoryInterface
 {
+    /**
+     * @throws \InvalidArgumentException If $validatorName is not a validator of this library
+     */
     public function create(string $validatorName, ImageResizerConfig $config): ValidatorInterface
     {
         return match ($validatorName) {
@@ -18,6 +21,7 @@ final class ValidatorFactory implements ValidatorFactoryInterface
             SourceDimensionsValidator::class => new SourceDimensionsValidator($config),
             SourceFileValidator::class => new SourceFileValidator(),
             TargetDirValidator::class => new TargetDirValidator(),
+            default => throw new \InvalidArgumentException("Unknown validator: $validatorName"),
         };
     }
 }

@@ -129,14 +129,24 @@ final class ImageResizer
      */
     public function setTransformation(Transformations $transformation, mixed $value): self
     {
-        $validator = match ($transformation) {
-            Transformations::SET_WIDTH => $this->validatorFactory->create(WidthValidator::class, $this->config),
-            Transformations::SET_HEIGHT => $this->validatorFactory->create(HeightValidator::class, $this->config),
-            Transformations::SET_RATIO => $this->validatorFactory->create(RatioValidator::class, $this->config),
-        };
-
-        $validator->validate($value);
-        $this->transformations[$transformation->value] = $value;
+        // The validators throw on a value of the wrong type: the assertions only tell it to PHPStan.
+        switch ($transformation) {
+            case Transformations::SET_WIDTH:
+                $this->validatorFactory->create(WidthValidator::class, $this->config)->validate($value);
+                assert(is_int($value));
+                $this->transformations[Transformations::SET_WIDTH->value] = $value;
+                break;
+            case Transformations::SET_HEIGHT:
+                $this->validatorFactory->create(HeightValidator::class, $this->config)->validate($value);
+                assert(is_int($value));
+                $this->transformations[Transformations::SET_HEIGHT->value] = $value;
+                break;
+            case Transformations::SET_RATIO:
+                $this->validatorFactory->create(RatioValidator::class, $this->config)->validate($value);
+                assert(is_int($value) || is_float($value));
+                $this->transformations[Transformations::SET_RATIO->value] = $value;
+                break;
+        }
 
         return $this;
     }
@@ -175,14 +185,24 @@ final class ImageResizer
      */
     public function setOption(Options $option, int|bool|string $value): self
     {
-        $validator = match ($option) {
-            Options::QUALITY => $this->validatorFactory->create(QualityValidator::class, $this->config),
-            Options::INTERLACE => $this->validatorFactory->create(InterlaceValidator::class, $this->config),
-            Options::SCALE_MODE => $this->validatorFactory->create(ScaleModeValidator::class, $this->config),
-        };
-
-        $validator->validate($value);
-        $this->options[$option->value] = $value;
+        // The validators throw on a value of the wrong type: the assertions only tell it to PHPStan.
+        switch ($option) {
+            case Options::QUALITY:
+                $this->validatorFactory->create(QualityValidator::class, $this->config)->validate($value);
+                assert(is_int($value));
+                $this->options[Options::QUALITY->value] = $value;
+                break;
+            case Options::INTERLACE:
+                $this->validatorFactory->create(InterlaceValidator::class, $this->config)->validate($value);
+                assert(is_bool($value));
+                $this->options[Options::INTERLACE->value] = $value;
+                break;
+            case Options::SCALE_MODE:
+                $this->validatorFactory->create(ScaleModeValidator::class, $this->config)->validate($value);
+                assert(is_int($value));
+                $this->options[Options::SCALE_MODE->value] = $value;
+                break;
+        }
 
         return $this;
     }
