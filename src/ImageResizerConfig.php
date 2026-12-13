@@ -26,6 +26,20 @@ final class ImageResizerConfig
     private const DEFAULT_MIN = 100;
     private const DEFAULT_MAX = 2000;
 
+    private const OPTIONS = [
+        'minWidth',
+        'maxWidth',
+        'minHeight',
+        'maxHeight',
+        'maxSourcePixels',
+        'minRatio',
+        'maxRatio',
+        'minQuality',
+        'maxQuality',
+        'defaultQuality',
+        'defaultInterlace',
+    ];
+
     public ?int $minWidth;
 
     public ?int $maxWidth;
@@ -55,6 +69,8 @@ final class ImageResizerConfig
     /**
      * Create a new ImageResizerConfig.
      *
+     * An unknown option, such as a misspelled one, is ignored with an E_USER_WARNING.
+     *
      * @param array{
      *     minWidth?: int|null,
      *     maxWidth?: int|null,
@@ -80,6 +96,8 @@ final class ImageResizerConfig
      */
     public function __construct(array $config = [])
     {
+        self::warnAboutUnknownOptions($config);
+
         // Constrain dimensions
         $this->minWidth = $this->constrainDimension(self::intOption($config, 'minWidth', self::DEFAULT_MIN));
         $this->maxWidth = $this->constrainDimension(self::intOption($config, 'maxWidth', self::DEFAULT_MAX));
@@ -128,6 +146,47 @@ final class ImageResizerConfig
         }
 
         $this->defaultInterlace = self::boolOption($config, 'defaultInterlace') ?? false;
+    }
+
+    /**
+     * Trigger an E_USER_WARNING for each unknown option, with the closest known option if any.
+     *
+     * @param array<mixed> $config
+     */
+    private static function warnAboutUnknownOptions(array $config): void
+    {
+        foreach (array_keys($config) as $key) {
+            $key = (string) $key;
+            if (in_array($key, self::OPTIONS, true)) {
+                continue;
+            }
+
+            $message = "Unknown ImageResizerConfig option '$key', ignored.";
+            $closest = self::closestOption($key);
+            if (null !== $closest) {
+                $message .= " Did you mean '$closest'?";
+            }
+
+            trigger_error($message, E_USER_WARNING);
+        }
+    }
+
+    /**
+     * Return the known option closest to $key, if it is close enough to be a typo.
+     */
+    private static function closestOption(string $key): ?string
+    {
+        $closest = null;
+        $closestDistance = 4;
+        foreach (self::OPTIONS as $option) {
+            $distance = levenshtein(strtolower($key), strtolower($option));
+            if ($distance < $closestDistance) {
+                $closest = $option;
+                $closestDistance = $distance;
+            }
+        }
+
+        return $closest;
     }
 
     /**

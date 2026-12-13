@@ -11,6 +11,26 @@ use PHPUnit\Framework\TestCase;
 
 final class ImageResizerConfigTest extends TestCase
 {
+    /**
+     * @var list<string> Messages of the E_USER_WARNING triggered during the test
+     */
+    private array $warnings = [];
+
+    protected function setUp(): void
+    {
+        $this->warnings = [];
+        set_error_handler(function (int $errno, string $message): bool {
+            $this->warnings[] = $message;
+
+            return true;
+        }, E_USER_WARNING);
+    }
+
+    protected function tearDown(): void
+    {
+        restore_error_handler();
+    }
+
     public function testConstructorWithDefaultValues(): void
     {
         $config = new ImageResizerConfig();
@@ -317,11 +337,12 @@ final class ImageResizerConfigTest extends TestCase
     }
 
     /**
-     * @param array<string, mixed>                                        $config
-     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected Expected values of toArray(), or the expected exception
+     * @param array<mixed>                                                $config
+     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected         Expected values of toArray(), or the expected exception
+     * @param list<string>                                                $expectedWarnings
      */
     #[DataProvider('dataConstruct')]
-    public function testConstruct(array $config, array|string $expected): void
+    public function testConstruct(array $config, array|string $expected, array $expectedWarnings = []): void
     {
         if (is_string($expected)) {
             $this->expectException($expected);
@@ -332,10 +353,11 @@ final class ImageResizerConfigTest extends TestCase
 
         $this->assertConfig($expected, $resizerConfig);
         $this->assertConfig($expected, $resizerConfig->merge([]));
+        $this->assertSame($expectedWarnings, $this->warnings);
     }
 
     /**
-     * @return array<string, array{array<string, mixed>, array<string, int|float|bool|null>|class-string<\Throwable>}>
+     * @return array<string, array{0: array<mixed>, 1: array<string, int|float|bool|null>|class-string<\Throwable>, 2?: list<string>}>
      */
     public static function dataConstruct(): array
     {
@@ -380,15 +402,34 @@ final class ImageResizerConfigTest extends TestCase
             'boolean quality' => [['maxQuality' => true], InvalidTypeException::class],
             'float default quality' => [['defaultQuality' => 85.0], InvalidTypeException::class],
             'integer interlace' => [['defaultInterlace' => 1], InvalidTypeException::class],
+            'misspelled option' => [
+                ['maxWidht' => 500],
+                ['maxWidth' => 2000],
+                ["Unknown ImageResizerConfig option 'maxWidht', ignored. Did you mean 'maxWidth'?"],
+            ],
+            'wrong case' => [
+                ['MaxWidth' => 500],
+                ['maxWidth' => 2000],
+                ["Unknown ImageResizerConfig option 'MaxWidth', ignored. Did you mean 'maxWidth'?"],
+            ],
+            'unknown options' => [
+                ['color' => 'red', 0 => 1, 'maxWidth' => 500],
+                ['maxWidth' => 500],
+                [
+                    "Unknown ImageResizerConfig option 'color', ignored.",
+                    "Unknown ImageResizerConfig option '0', ignored.",
+                ],
+            ],
         ];
     }
 
     /**
      * @param array<string, mixed>                                        $override
-     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected Expected values of toArray(), or the expected exception
+     * @param array<string, int|float|bool|null>|class-string<\Throwable> $expected         Expected values of toArray(), or the expected exception
+     * @param list<string>                                                $expectedWarnings
      */
     #[DataProvider('dataMerge')]
-    public function testMerge(array $override, array|string $expected): void
+    public function testMerge(array $override, array|string $expected, array $expectedWarnings = []): void
     {
         if (is_string($expected)) {
             $this->expectException($expected);
@@ -396,10 +437,11 @@ final class ImageResizerConfigTest extends TestCase
 
         /* @phpstan-ignore argument.type (wrong types are part of the test) */
         $this->assertConfig($expected, ImageResizerConfig::safe()->merge($override));
+        $this->assertSame($expectedWarnings, $this->warnings);
     }
 
     /**
-     * @return array<string, array{array<string, mixed>, array<string, int|float|bool|null>|class-string<\Throwable>}>
+     * @return array<string, array{0: array<string, mixed>, 1: array<string, int|float|bool|null>|class-string<\Throwable>, 2?: list<string>}>
      */
     public static function dataMerge(): array
     {
@@ -408,6 +450,11 @@ final class ImageResizerConfigTest extends TestCase
             'overrides a value' => [['maxWidth' => 5000], ['minWidth' => 10, 'maxWidth' => 5000]],
             'null removes a limit' => [['maxWidth' => null, 'maxSourcePixels' => null], ['minWidth' => 10, 'maxWidth' => null, 'maxSourcePixels' => null]],
             'wrong type' => [['maxWidth' => '5000'], InvalidTypeException::class],
+            'misspelled option' => [
+                ['minHeigth' => 50],
+                ['minHeight' => 10],
+                ["Unknown ImageResizerConfig option 'minHeigth', ignored. Did you mean 'minHeight'?"],
+            ],
         ];
     }
 
