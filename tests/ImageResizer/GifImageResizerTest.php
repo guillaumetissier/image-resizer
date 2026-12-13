@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace Guillaumetissier\ImageResizer\Tests\ImageResizer;
 
+use Guillaumetissier\ImageResizer\Constants\Options;
 use Guillaumetissier\ImageResizer\Exceptions\CannotCreateImageException;
 use Guillaumetissier\ImageResizer\Exceptions\CannotSaveImageException;
 use Guillaumetissier\ImageResizer\ImageDimensions;
 use Guillaumetissier\ImageResizer\ImageResizer\GifImageResizer;
 use Guillaumetissier\ImageResizer\ImageResizerConfig;
 use Guillaumetissier\PathUtilities\Path;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class GifImageResizerTest extends TestCase
@@ -75,5 +77,54 @@ final class GifImageResizerTest extends TestCase
         $resizer = new GifImageResizer(self::$config, []);
         $invalidTarget = '/invalid/path/target.gif';
         $resizer->resize(new Path($this->sourceFile), new Path($invalidTarget), new ImageDimensions(10, 10));
+    }
+
+    /**
+     * @param array{int, int, int} $transparentColor
+     * @param array{int, int, int} $squareColor
+     */
+    #[DataProvider('dataResize')]
+    public function testResize(
+        int $width,
+        int $height,
+        array $transparentColor,
+        array $squareColor,
+        array $options,
+    ): void {
+        // 100x100 palette image: transparent background, opaque square from (25, 25) to (74, 74).
+        $image = imagecreate(100, 100);
+        $background = imagecolorallocate($image, ...$transparentColor);
+        $square = imagecolorallocate($image, ...$squareColor);
+        imagecolortransparent($image, $background);
+        imagefilledrectangle($image, 25, 25, 74, 74, $square);
+        imagegif($image, $this->sourceFile);
+
+        $resizer = new GifImageResizer(self::$config, $options);
+        $resizer->resize(new Path($this->sourceFile), new Path($this->targetFile), new ImageDimensions($height, $width));
+
+        $result = imagecreatefromgif($this->targetFile);
+        $transparentIndex = imagecolortransparent($result);
+
+        $this->assertSame($width, imagesx($result));
+        $this->assertSame($height, imagesy($result));
+        $this->assertGreaterThanOrEqual(0, $transparentIndex);
+        $this->assertSame($transparentIndex, imagecolorat($result, 0, 0));
+        $this->assertSame($transparentIndex, imagecolorat($result, $width - 1, $height - 1));
+
+        $center = imagecolorat($result, intdiv($width, 2), intdiv($height, 2));
+        $this->assertNotSame($transparentIndex, $center);
+        $color = imagecolorsforindex($result, $center);
+        $this->assertSame($squareColor, [$color['red'], $color['green'], $color['blue']]);
+    }
+
+    public static function dataResize(): array
+    {
+        return [
+            'downscale' => [50, 50, [255, 0, 255], [255, 0, 0], []],
+            'upscale' => [200, 150, [255, 0, 255], [255, 0, 0], []],
+            'odd dimensions' => [37, 23, [255, 0, 255], [0, 128, 0], []],
+            'bicubic scale mode' => [50, 50, [255, 0, 255], [255, 0, 0], [Options::SCALE_MODE->value => IMG_BICUBIC]],
+            'opaque pixels share the transparent color' => [50, 50, [255, 0, 0], [255, 0, 0], []],
+        ];
     }
 }
