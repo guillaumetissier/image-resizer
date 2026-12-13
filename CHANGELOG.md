@@ -5,6 +5,11 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+- `declare(strict_types=1)` in the ten files of `src` which did not have it. No change of behavior: none of them relied on an implicit scalar conversion.
+
 ## [2.2.1] - 2026-12-13
 
 ### Fixed
