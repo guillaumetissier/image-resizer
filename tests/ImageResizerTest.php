@@ -595,6 +595,9 @@ final class ImageResizerTest extends TestCase
             'computed width below minWidth' => [ImageResizerConfig::safe(), ResizeType::PROPORTIONAL, ['setRatio' => 0.5], 15, 400, null, InvalidRangeException::class],
             'source within maxSourcePixels' => [new ImageResizerConfig(['maxSourcePixels' => 10000]), ResizeType::FIXED_WIDTH, ['setWidth' => 200], 100, 100, [200, 200], null],
             'source above maxSourcePixels' => [new ImageResizerConfig(['maxSourcePixels' => 9999]), ResizeType::FIXED_WIDTH, ['setWidth' => 200], 100, 100, null, InvalidRangeException::class],
+            'no minimum width or height' => [new ImageResizerConfig(['minWidth' => null, 'minHeight' => null]), ResizeType::FIXED_WIDTH, ['setWidth' => 5], 100, 100, [5, 5], null],
+            'no maximum width' => [new ImageResizerConfig(['maxWidth' => null]), ResizeType::FIXED_WIDTH, ['setWidth' => 3000], 100, 50, [3000, 1500], null],
+            'no maximum width keeps the absolute maximum' => [new ImageResizerConfig(['maxWidth' => null]), ResizeType::FIXED_HEIGHT, ['setHeight' => 1000], 60, 1, null, InvalidRangeException::class],
         ];
     }
 }

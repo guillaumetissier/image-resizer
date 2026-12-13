@@ -10,6 +10,10 @@ final class WidthValidator extends BaseSizeValidator
 {
     public function __construct(ImageResizerConfig $config)
     {
-        parent::__construct('width', $config->minWidth, $config->maxWidth);
+        parent::__construct(
+            dimension: 'width',
+            min: $config->minWidth ?? ImageResizerConfig::ABSOLUTE_MIN_DIMENSION,
+            max: $config->maxWidth ?? ImageResizerConfig::ABSOLUTE_MAX_DIMENSION,
+        );
     }
 }

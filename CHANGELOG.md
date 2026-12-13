@@ -5,6 +5,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.1] - 2026-12-13
+
+### Fixed
+- A `null` minimum or maximum in `ImageResizerConfig` (e.g. `'maxWidth' => null`, or `merge(['maxWidth' => null])`) was replaced by the default value, so a limit could not be removed: it now removes that limit, and only the absolute limits of the library apply (1 to 50000 pixels, ratio 0.01 to 10.0, quality 0 to 100). A `null` `defaultQuality` or `defaultInterlace` still takes the default value.
+- An `ImageResizerConfig` option of the wrong type (e.g. `'maxWidth' => '4000'` or `'defaultInterlace' => 'yes'`) threw a PHP `TypeError`: it now throws an `InvalidTypeException` naming the option. An integer is still accepted for a ratio.
+- The docblock of `ImageResizerConfig::default()` said "no constraints": it limits the width and height to 100-2000 pixels, as the README says.
+
+### Added
+- The absolute limits of `ImageResizerConfig` are public constants (`ABSOLUTE_MIN_DIMENSION`, `ABSOLUTE_MAX_DIMENSION`, `ABSOLUTE_MIN_RATIO`, `ABSOLUTE_MAX_RATIO`, `ABSOLUTE_MIN_QUALITY`, `ABSOLUTE_MAX_QUALITY`)
+
 ## [2.1.0] - 2026-12-13
 
 ### ⚠️ Stricter validation
