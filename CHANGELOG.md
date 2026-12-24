@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 - `declare(strict_types=1)` in the ten files of `src` which did not have it. No change of behavior: none of them relied on an implicit scalar conversion.
+- Security: `SECURITY.md` (2.x supported, private reporting through GitHub), Dependabot updates for the Composer
+  dependencies and the GitHub Actions, and a `composer audit` step in CI. The actions are pinned to commit hashes, with
+  `actions/checkout` 7 instead of 4.
 
 ## [2.2.1] - 2026-12-13
 
